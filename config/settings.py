@@ -88,7 +88,11 @@ def _mysql_options(existing_options=None):
     elif (ssl_flag and ssl_flag not in ('disabled', 'false', '0', 'off')) or env_ssl in (
         '1', 'true', 'yes', 'require', 'required'
     ):
-        options['ssl'] = {'check_hostname': False}
+        try:
+            import certifi
+            options['ssl'] = {'ca': certifi.where(), 'check_hostname': True}
+        except ImportError:
+            options['ssl'] = {'check_hostname': False}
     return options
 
 
