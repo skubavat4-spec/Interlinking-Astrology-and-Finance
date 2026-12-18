@@ -1,12 +1,7 @@
-import json
-
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.hashers import check_password
-from django.core import signing
+from django.contrib.auth import login, logout
 from django.db import transaction
 from django.shortcuts import redirect, render
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -15,7 +10,6 @@ from accounts.forms import LoginForm, RegistrationForm
 from accounts.models import AppUser
 from investors.models import Consent, Investor
 
-ACCT_COOKIE = 'astro_acct_token'
 REG_FLAG_COOKIE = 'astro_registered'
 COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 year
 
@@ -36,50 +30,6 @@ def _next_participant_code() -> str:
     return code
 
 
-def _restore_user_from_cookie(request, identifier: str, raw_password: str):
-    """Restores a registered user on ephemeral serverless SQLite cold starts via HMAC-signed token."""
-    token = request.COOKIES.get(ACCT_COOKIE)
-    if not token or not identifier or not raw_password:
-        return None
-    try:
-        payload = signing.loads(token, salt='astro-acct-v1')
-    except signing.BadSignature:
-        return None
-
-    uname = payload.get('u', '')
-    email = payload.get('e', '')
-    pw_hash = payload.get('h', '')
-    pcode = payload.get('p', '')
-    if identifier.lower() not in (uname.lower(), email.lower()):
-        return None
-    if not pw_hash or not check_password(raw_password, pw_hash):
-        return None
-
-    with transaction.atomic():
-        if AppUser.objects.filter(username__iexact=uname).exists():
-            return AppUser.objects.get(username__iexact=uname)
-        if Investor.objects.filter(participant_code=pcode).exists() or not pcode:
-            pcode = _next_participant_code()
-        investor = Investor.objects.create(participant_code=pcode, status='onboarding')
-        user = AppUser(
-            username=uname,
-            email=email,
-            password=pw_hash,
-            role='user',
-            investor=investor,
-            is_active=True,
-        )
-        user.save()
-        Consent.objects.create(
-            investor=investor,
-            consent_version='v1.0',
-            consent_given=True,
-            consent_date=timezone.now(),
-            data_use_scope='Anonymized academic research on astrology features, behavioral biases, and market returns.',
-        )
-        return user
-
-
 def _set_persistent_auth_cookies(response, user, request):
     response.set_cookie(
         REG_FLAG_COOKIE,
@@ -89,24 +39,6 @@ def _set_persistent_auth_cookies(response, user, request):
         samesite='Lax',
         secure=request.is_secure(),
     )
-    if getattr(user, 'investor_id', None):
-        signed_acct = signing.dumps(
-            {
-                'u': user.username,
-                'e': user.email,
-                'h': user.password,
-                'p': user.investor.participant_code,
-            },
-            salt='astro-acct-v1',
-        )
-        response.set_cookie(
-            ACCT_COOKIE,
-            signed_acct,
-            max_age=COOKIE_MAX_AGE,
-            httponly=True,
-            samesite='Lax',
-            secure=request.is_secure(),
-        )
 
 
 def login_view(request):
@@ -116,24 +48,9 @@ def login_view(request):
     next_url = request.POST.get('next') or request.GET.get('next', '')
 
     if request.method == 'POST':
-        identifier = (request.POST.get('username') or '').strip()
-        raw_pw = request.POST.get('password') or ''
         form = LoginForm(request.POST)
-        user = None
         if form.is_valid():
             user = form.cleaned_data['user']
-        else:
-            # If user is missing due to serverless cold-start SQLite reset, restore from signed cookie
-            exists_in_db = (
-                AppUser.objects.filter(username__iexact=identifier).exists()
-                or AppUser.objects.filter(email__iexact=identifier).exists()
-            )
-            if not exists_in_db:
-                restored = _restore_user_from_cookie(request, identifier, raw_pw)
-                if restored:
-                    user = restored
-
-        if user is not None:
             login(request, user)
             messages.success(request, f'Welcome back, {user.username}!')
             if next_url and url_has_allowed_host_and_scheme(

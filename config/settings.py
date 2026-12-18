@@ -3,8 +3,6 @@ Django settings for Interlinking Astrology and Finance project.
 """
 
 import os
-import shutil
-import tempfile
 from pathlib import Path
 
 import dj_database_url
@@ -94,45 +92,30 @@ def _mysql_options(existing_options=None):
     return options
 
 
-# Database configuration:
-# 1. DATABASE_URL (supports mysql://... or postgres://... on Vercel or local)
-# 2. MYSQL_HOST env vars (for Vercel or custom local MySQL)
-# 3. Local default -> Laragon MySQL (`astrofinance` on 127.0.0.1:3306)
-# 4. Vercel fallback -> bundled SQLite in /tmp only if no cloud MySQL env var is set yet
-DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
-MYSQL_HOST = os.environ.get('MYSQL_HOST', '').strip()
+# Pure MySQL database configuration (Local Laragon MySQL & Cloud MySQL on Vercel):
+# 1. DATABASE_URL / MYSQL_URL (e.g. mysql://user:pass@host:port/dbname?ssl-mode=REQUIRED)
+# 2. Or MYSQL_HOST, MYSQL_PORT, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD env vars
+#    (defaults to local Laragon MySQL: astrofinance @ 127.0.0.1:3306)
+DATABASE_URL = (os.environ.get('DATABASE_URL') or os.environ.get('MYSQL_URL') or '').strip()
+if DATABASE_URL.startswith('mysql+pymysql://'):
+    DATABASE_URL = 'mysql://' + DATABASE_URL[len('mysql+pymysql://'):]
 
 if DATABASE_URL:
-    if DATABASE_URL.startswith(('mysql://', 'mysql2://')):
-        db_cfg = dj_database_url.parse(DATABASE_URL, conn_max_age=600)
-        db_cfg['OPTIONS'] = _mysql_options(db_cfg.get('OPTIONS'))
-        DATABASES = {'default': db_cfg}
-    else:
-        DATABASES = {
-            'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, ssl_require=True)
-        }
-elif MYSQL_HOST or not os.environ.get('VERCEL'):
+    db_cfg = dj_database_url.parse(DATABASE_URL, conn_max_age=600)
+    db_cfg['ENGINE'] = 'django.db.backends.mysql'
+    db_cfg['OPTIONS'] = _mysql_options(db_cfg.get('OPTIONS'))
+    DATABASES = {'default': db_cfg}
+else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
             'NAME': os.environ.get('MYSQL_DATABASE', 'astrofinance'),
             'USER': os.environ.get('MYSQL_USER', 'root'),
             'PASSWORD': os.environ.get('MYSQL_PASSWORD', ''),
-            'HOST': MYSQL_HOST or '127.0.0.1',
+            'HOST': os.environ.get('MYSQL_HOST', '127.0.0.1'),
             'PORT': os.environ.get('MYSQL_PORT', '3306'),
             'CONN_MAX_AGE': 600,
             'OPTIONS': _mysql_options(),
-        }
-    }
-else:
-    BUNDLED_DB = BASE_DIR / 'db.sqlite3'
-    TMP_DB = Path(tempfile.gettempdir()) / 'db.sqlite3'
-    if BUNDLED_DB.exists() and not TMP_DB.exists():
-        shutil.copy2(BUNDLED_DB, TMP_DB)
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': str(TMP_DB),
         }
     }
 
