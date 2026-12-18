@@ -1,0 +1,114 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}06. Behavioral Finance | AstroFinance{% endblock %}
+{% block page_title %}06. Behavioral Finance{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-activity me-1 text-primary"></i> Behavioral Finance Assessment</h6>
+                    <small class="text-muted">Rate 1 (Strongly Disagree) to 5 (Strongly Agree) for psychological profiling</small>
+                </div>
+            </div>
+            <div class="pro-card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                        {% if 'score' in field.name %}
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+                            </div>
+                        {% else %}
+                            <div class="p-3 rounded-3 bg-light border mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label small fw-semibold mb-0">{{ field.label }}</label>
+                                    <span class="badge badge-soft-indigo" id="val_{{ field.name }}">{{ field.value|default:3 }}/5</span>
+                                </div>
+                                <input type="range" class="form-range" min="1" max="5" step="1"
+                                       name="{{ field.name }}" value="{{ field.value|default:3 }}"
+                                       oninput="document.getElementById('val_{{ field.name }}').textContent = this.value + '/5'">
+                                <div class="d-flex justify-content-between text-muted" style="font-size: 0.72rem;">
+                                    <span>1 · Strongly Disagree</span>
+                                    <span>3 · Neutral</span>
+                                    <span>5 · Strongly Agree</span>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                        <i class="bi bi-calculator me-1"></i> Compute &amp; Save Behavioral Scores
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="pro-card mb-4">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-pie-chart me-1 text-warning"></i> Behavioral Scores vs Cohort</h6>
+            </div>
+            <div class="pro-card-body">
+                <canvas id="behRadar" height="230"></canvas>
+            </div>
+        </div>
+
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0">Saved Behavioral Metrics (0–100)</h6>
+            </div>
+            <div class="pro-card-body small">
+                {% if latest_survey %}
+                <div class="row g-2">
+                    <div class="col-6"><div class="p-2 rounded bg-light border">Overconfidence: <strong>{{ latest_survey.overconfidence_score|default:"--" }}</strong></div></div>
+                    <div class="col-6"><div class="p-2 rounded bg-light border">Loss Aversion: <strong>{{ latest_survey.loss_aversion_score|default:"--" }}</strong></div></div>
+                    <div class="col-6"><div class="p-2 rounded bg-light border">Herd Behavior: <strong>{{ latest_survey.herd_behavior_score|default:"--" }}</strong></div></div>
+                    <div class="col-6"><div class="p-2 rounded bg-light border">Financial Literacy: <strong>{{ latest_survey.financial_literacy_score|default:"--" }}</strong></div></div>
+                    <div class="col-12"><div class="p-2 rounded bg-light border">Astrology Belief Score: <strong>{{ latest_survey.astrology_belief_score|default:"--" }}</strong></div></div>
+                </div>
+                {% else %}
+                    <p class="text-muted mb-0">Submit the assessment to compute your behavioral finance profile.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const behData = {{ behavioral_chart_json|safe }};
+new Chart(document.getElementById('behRadar'), {
+    type: 'radar',
+    data: {
+        labels: behData.labels,
+        datasets: [
+            {
+                label: 'Your Score',
+                data: behData.mine,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79,70,229,0.25)',
+                pointBackgroundColor: '#4f46e5'
+            },
+            {
+                label: 'Cohort Mean',
+                data: behData.cohort,
+                borderColor: '#d97706',
+                backgroundColor: 'rgba(217,119,6,0.12)',
+                pointBackgroundColor: '#d97706'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: { r: { min: 0, max: 100, ticks: { stepSize: 20 } } }
+    }
+});
+</script>
+{% endblock %}

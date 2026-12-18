@@ -1,0 +1,14 @@
+{% extends 'base_auth.html' %}
+{% block title %}Server Notice | AstroFinance{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center text-white">
+        <div class="card border-0 shadow-lg rounded-4 p-5 text-dark">
+            <i class="bi bi-exclamation-triangle display-3 text-danger mb-3 d-block"></i>
+            <h3 class="fw-bold">Something Went Wrong</h3>
+            <p class="text-muted small mb-4">An unexpected error occurred while processing your request. Please try again.</p>
+            <a href="/" class="btn btn-primary px-4 fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}05. Investment Questionnaire | AstroFinance{% endblock %}
+{% block page_title %}05. Investment Questionnaire{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-clipboard2-data me-1 text-primary"></i> Investment Experience &amp; Risk Profile</h6>
+                    <small class="text-muted">Calibrates your investor cohort and risk-tolerance classification</small>
+                </div>
+            </div>
+            <div class="pro-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.age_at_survey.id_for_label }}">{{ form.age_at_survey.label }}</label>
+                            {{ form.age_at_survey }}
+                            {% if form.age_at_survey.errors %}<div class="text-danger small mt-1">{{ form.age_at_survey.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.investment_experience_years.id_for_label }}">{{ form.investment_experience_years.label }}</label>
+                            {{ form.investment_experience_years }}
+                            {% if form.investment_experience_years.errors %}<div class="text-danger small mt-1">{{ form.investment_experience_years.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.trading_frequency.id_for_label }}">{{ form.trading_frequency.label }}</label>
+                            {{ form.trading_frequency }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">{{ form.risk_tolerance.label }}</label>
+                            <div class="d-flex gap-3 p-2 border rounded-3 bg-light">
+                                {% for radio in form.risk_tolerance %}
+                                    <div class="form-check">
+                                        {{ radio.tag }}
+                                        <label class="form-check-label small fw-semibold" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                            <i class="bi bi-check2-circle me-1"></i> Save Questionnaire
+                        </button>
+                        <a href="{% url 'behavioral_finance' %}" class="btn btn-outline-secondary">Next: Behavioral Finance &rarr;</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0">Current Saved Snapshot</h6>
+            </div>
+            <div class="pro-card-body small">
+                {% if latest_survey %}
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Survey Date</span><strong>{{ latest_survey.survey_date }}</strong></li>
+                        <li class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Age at Survey</span><strong>{{ latest_survey.age_at_survey|default:"--" }} yrs</strong></li>
+                        <li class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Experience</span><strong>{{ latest_survey.investment_experience_years|default:"--" }} yrs</strong></li>
+                        <li class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Risk Tolerance</span><span class="badge badge-soft-indigo">{{ latest_survey.risk_tolerance|default:"--" }}</span></li>
+                        <li class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Frequency</span><strong>{{ latest_survey.trading_frequency|default:"--" }}</strong></li>
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No questionnaire submitted yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

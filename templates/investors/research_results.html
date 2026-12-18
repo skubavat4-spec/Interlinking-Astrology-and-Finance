@@ -1,0 +1,222 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}08. My Research Results | AstroFinance{% endblock %}
+{% block page_title %}08. My Research Results{% endblock %}
+
+{% block content %}
+<div class="alert alert-warning border-0 shadow-sm d-flex align-items-center gap-2 rounded-3 mb-4">
+    <i class="bi bi-info-circle-fill fs-5"></i>
+    <div class="small">
+        <strong>Academic Research Disclaimer:</strong> All model outputs, correlations, and astro-market overlays below are empirical research observations for academic evaluation — not guaranteed financial predictions or investment advice.
+    </div>
+</div>
+
+<!-- Personal ML Model Predictions -->
+<div class="row g-3 mb-4">
+    {% for pr in predictions %}
+    <div class="col-md-6">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <span class="badge badge-soft-indigo">{{ pr.experiment.algorithm_name }}</span>
+                    <h6 class="fw-bold mt-2 mb-0">{{ pr.experiment.model_name }}</h6>
+                </div>
+                <span class="small text-muted">{{ pr.prediction_date }}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-end border-top pt-2 mt-2">
+                <div>
+                    <div class="small text-muted">Target: <strong>{{ pr.target_variable }}</strong></div>
+                    <div class="fs-5 fw-bold text-primary">{{ pr.predicted_class|default:pr.predicted_value }}</div>
+                </div>
+                <div class="text-end small">
+                    <div>Actual: <strong>{{ pr.actual_value|floatformat:2 }}</strong></div>
+                    <div>Predicted: <strong>{{ pr.predicted_value|floatformat:2 }}</strong></div>
+                    {% if pr.probability %}
+                        <div class="text-success fw-semibold">Confidence: {% widthratio pr.probability 1 100 %}%</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="pro-card p-4 text-center text-muted small">
+            Complete your <a href="{% url 'birth_details' %}">Birth Chart</a>, <a href="{% url 'behavioral_finance' %}">Behavioral Survey</a>, and at least one <a href="{% url 'investment_performance' %}">Investment Performance</a> entry to unlock personalized ML research observations.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Interactive Research Charts Row 1 -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-bullseye me-1 text-primary"></i> Financial Literacy vs ROI (You vs Cohort)</h6>
+                    <small class="text-muted">Gold diamond indicates your position in the study cohort</small>
+                </div>
+            </div>
+            <div class="pro-card-body">
+                <canvas id="cohortScatterChart" height="185"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header flex-wrap">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-graph-up me-1 text-success"></i> Market Technicals ({{ selected_inst.symbol }})</h6>
+                    <small class="text-muted">{{ selected_inst.instrument_name }} · Close, EMA-20 &amp; EMA-50</small>
+                </div>
+                <form method="get" class="d-flex align-items-center gap-2">
+                    <select name="symbol" class="form-select form-select-sm" onchange="this.form.submit()">
+                        {% for inst in instruments %}
+                            <option value="{{ inst.symbol }}" {% if selected_inst and inst.symbol == selected_inst.symbol %}selected{% endif %}>
+                                {{ inst.symbol }} ({{ inst.exchange }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+            <div class="pro-card-body">
+                {% if latest_ind and latest_price %}
+                <div class="d-flex flex-wrap gap-2 mb-2 small">
+                    <span class="badge bg-light text-dark border">Close: {{ latest_price.close_price|floatformat:2 }} {{ selected_inst.currency }}</span>
+                    <span class="badge badge-soft-indigo">RSI-14: {{ latest_ind.rsi_14|floatformat:1 }}</span>
+                    <span class="badge badge-soft-amber">MACD: {{ latest_ind.macd|floatformat:2 }}</span>
+                    <span class="badge {% if latest_ind.trend_label == 'Bullish' %}badge-soft-emerald{% elif latest_ind.trend_label == 'Bearish' %}badge-soft-rose{% else %}bg-light text-dark border{% endif %}">
+                        {{ latest_ind.trend_label }}
+                    </span>
+                </div>
+                {% endif %}
+                <canvas id="marketTechChart" height="165"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ML Metrics Chart & Statistical Tests Table -->
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-cpu me-1 text-warning"></i> ML Model Evaluation Metrics</h6>
+            </div>
+            <div class="pro-card-body">
+                <canvas id="mlMetricsChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-calculator me-1 text-primary"></i> Statistical Hypothesis Tests</h6>
+                <span class="small text-muted">95% Confidence Level</span>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-modern mb-0">
+                        <thead>
+                            <tr>
+                                <th>Test Name</th>
+                                <th>Method</th>
+                                <th>Statistic</th>
+                                <th>p-value</th>
+                                <th>N</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for st in stat_tests %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ st.test_name }}</div>
+                                    <small class="text-muted">{{ st.result_interpretation }}</small>
+                                </td>
+                                <td class="small">{{ st.method_name }}</td>
+                                <td class="fw-semibold">{{ st.test_statistic|floatformat:3 }}</td>
+                                <td>
+                                    <span class="badge {% if st.p_value < 0.05 %}badge-soft-emerald{% else %}bg-light text-dark border{% endif %}">
+                                        {{ st.p_value|floatformat:4 }}
+                                    </span>
+                                </td>
+                                <td>{{ st.sample_size }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const scatterData = {{ scatter_json|safe }};
+new Chart(document.getElementById('cohortScatterChart'), {
+    type: 'scatter',
+    data: {
+        datasets: [
+            {
+                label: 'Research Cohort',
+                data: scatterData.cohort,
+                backgroundColor: 'rgba(79,70,229,0.55)',
+                pointRadius: 6
+            },
+            ...(scatterData.mine ? [{
+                label: 'You',
+                data: [scatterData.mine],
+                backgroundColor: '#f59e0b',
+                borderColor: '#78350f',
+                borderWidth: 2,
+                pointStyle: 'rectRot',
+                pointRadius: 10
+            }] : [])
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            x: { title: { display: true, text: 'Financial Literacy Score' } },
+            y: { title: { display: true, text: 'Annualized ROI (%)' } }
+        }
+    }
+});
+
+const mkt = {{ market_json|safe }};
+new Chart(document.getElementById('marketTechChart'), {
+    type: 'line',
+    data: {
+        labels: mkt.dates,
+        datasets: [
+            { label: 'Close', data: mkt.close, borderColor: '#0f172a', borderWidth: 2, pointRadius: 0 },
+            { label: 'EMA 20', data: mkt.ema20, borderColor: '#4f46e5', borderWidth: 1.5, pointRadius: 0 },
+            { label: 'EMA 50', data: mkt.ema50, borderColor: '#d97706', borderDash: [4,4], borderWidth: 1.5, pointRadius: 0 }
+        ]
+    },
+    options: { responsive: true, scales: { x: { ticks: { maxTicksLimit: 8 } } } }
+});
+
+const expData = {{ exp_chart_json|safe }};
+new Chart(document.getElementById('mlMetricsChart'), {
+    type: 'bar',
+    data: {
+        labels: expData.labels,
+        datasets: [{
+            label: 'Metric Value',
+            data: expData.values,
+            backgroundColor: '#4f46e5',
+            borderRadius: 6
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: { legend: { display: false } }
+    }
+});
+</script>
+{% endblock %}

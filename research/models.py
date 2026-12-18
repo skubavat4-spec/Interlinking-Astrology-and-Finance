@@ -1,0 +1,373 @@
+from django.db import models
+from django.db.models import Q
+
+
+# ==============================================================================
+# Category B: Financial Market Tables (Tables 6 - 9)
+# ==============================================================================
+
+class Instrument(models.Model):
+    """Table 6: instruments — Stocks, indices, and financial instruments."""
+
+    instrument_id = models.AutoField(primary_key=True)
+    symbol = models.CharField(max_length=30, unique=True)
+    exchange = models.CharField(max_length=20)
+    instrument_name = models.CharField(max_length=150)
+    asset_type = models.CharField(max_length=30)
+    currency = models.CharField(max_length=10, default='INR')
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = 'instruments'
+        ordering = ['symbol']
+
+    def __str__(self):
+        return f'{self.symbol} ({self.exchange})'
+
+
+class DataSource(models.Model):
+    """Table 7: data_sources — Provenance and licensing of external/research datasets."""
+
+    source_id = models.AutoField(primary_key=True)
+    source_name = models.CharField(max_length=100)
+    source_type = models.CharField(max_length=50)
+    source_url = models.TextField(blank=True, default='')
+    access_date = models.DateField(null=True, blank=True)
+    license_terms = models.TextField(blank=True, default='')
+    dataset_version = models.CharField(max_length=50, blank=True, default='')
+
+    class Meta:
+        db_table = 'data_sources'
+
+    def __str__(self):
+        return f'{self.source_name} ({self.dataset_version})'
+
+
+class MarketPrice(models.Model):
+    """Table 8: market_prices — Historical OHLCV market prices."""
+
+    price_id = models.AutoField(primary_key=True)
+    instrument = models.ForeignKey(
+        Instrument,
+        on_delete=models.CASCADE,
+        db_column='instrument_id',
+        related_name='prices',
+    )
+    source = models.ForeignKey(
+        DataSource,
+        on_delete=models.PROTECT,
+        db_column='source_id',
+        related_name='prices',
+    )
+    trade_date = models.DateField()
+    open_price = models.DecimalField(max_digits=15, decimal_places=4)
+    high_price = models.DecimalField(max_digits=15, decimal_places=4)
+    low_price = models.DecimalField(max_digits=15, decimal_places=4)
+    close_price = models.DecimalField(max_digits=15, decimal_places=4)
+    adjusted_close = models.DecimalField(max_digits=15, decimal_places=4, null=True, blank=True)
+    volume = models.BigIntegerField(default=0)
+
+    class Meta:
+        db_table = 'market_prices'
+        ordering = ['-trade_date']
+
+    def __str__(self):
+        return f'{self.instrument.symbol} @ {self.trade_date}: {self.close_price}'
+
+
+class TechnicalIndicator(models.Model):
+    """Table 9: technical_indicators — RSI, EMA, MACD, volatility, and trend labels."""
+
+    indicator_id = models.AutoField(primary_key=True)
+    instrument = models.ForeignKey(
+        Instrument,
+        on_delete=models.CASCADE,
+        db_column='instrument_id',
+        related_name='indicators',
+    )
+    trade_date = models.DateField()
+    rsi_14 = models.DecimalField(max_digits=10, decimal_places=4, null=True, blank=True)
+    ema_20 = models.DecimalField(max_digits=15, decimal_places=4, null=True, blank=True)
+    ema_50 = models.DecimalField(max_digits=15, decimal_places=4, null=True, blank=True)
+    macd = models.DecimalField(max_digits=15, decimal_places=4, null=True, blank=True)
+    macd_signal = models.DecimalField(max_digits=15, decimal_places=4, null=True, blank=True)
+    macd_histogram = models.DecimalField(max_digits=15, decimal_places=4, null=True, blank=True)
+    volatility_20 = models.DecimalField(max_digits=10, decimal_places=4, null=True, blank=True)
+    trend_label = models.CharField(max_length=30, blank=True, default='')
+
+    class Meta:
+        db_table = 'technical_indicators'
+        ordering = ['-trade_date']
+
+    def __str__(self):
+        return f'{self.instrument.symbol} Indicators ({self.trade_date})'
+
+
+# ==============================================================================
+# Category C: Astrology Tables (Tables 10 - 14)
+# ==============================================================================
+
+class NatalChart(models.Model):
+    """Table 10: natal_charts — Calculated birth chart metadata and system settings."""
+
+    chart_id = models.AutoField(primary_key=True)
+    investor = models.ForeignKey(
+        'investors.Investor',
+        on_delete=models.CASCADE,
+        db_column='investor_id',
+        related_name='natal_charts',
+    )
+    astrology_system = models.CharField(max_length=30, default='Vedic')
+    zodiac_type = models.CharField(max_length=30, default='Sidereal')
+    ayanamsa = models.CharField(max_length=50, default='Lahiri')
+    house_system = models.CharField(max_length=30, default='Whole Sign')
+    ephemeris_version = models.CharField(max_length=50, default='Meeus-VSOP87-Sidereal')
+    calculated_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'natal_charts'
+        ordering = ['-calculated_at']
+
+    def __str__(self):
+        return f'Chart #{self.chart_id} - {self.investor.participant_code}'
+
+
+class PlanetaryPosition(models.Model):
+    """Table 11: planetary_positions — Planet longitudes, signs, houses, speeds."""
+
+    position_id = models.AutoField(primary_key=True)
+    chart = models.ForeignKey(
+        NatalChart,
+        on_delete=models.CASCADE,
+        db_column='chart_id',
+        related_name='positions',
+    )
+    planet_name = models.CharField(max_length=30)
+    longitude_degree = models.DecimalField(max_digits=12, decimal_places=8)
+    zodiac_sign = models.CharField(max_length=30)
+    degree_in_sign = models.DecimalField(max_digits=10, decimal_places=6)
+    house_number = models.IntegerField()
+    retrograde = models.BooleanField(default=False)
+    latitude_degree = models.DecimalField(max_digits=12, decimal_places=8, default=0)
+    speed = models.DecimalField(max_digits=12, decimal_places=8, default=0)
+
+    class Meta:
+        db_table = 'planetary_positions'
+        ordering = ['house_number', 'position_id']
+
+    def __str__(self):
+        return f'{self.planet_name} in {self.zodiac_sign} (H{self.house_number})'
+
+
+class PlanetaryAspect(models.Model):
+    """Table 12: planetary_aspects — Angular aspects between pairs of planets."""
+
+    aspect_id = models.AutoField(primary_key=True)
+    chart = models.ForeignKey(
+        NatalChart,
+        on_delete=models.CASCADE,
+        db_column='chart_id',
+        related_name='aspects',
+    )
+    planet_1 = models.CharField(max_length=30)
+    planet_2 = models.CharField(max_length=30)
+    aspect_type = models.CharField(max_length=30)
+    orb_degree = models.DecimalField(max_digits=10, decimal_places=6)
+
+    class Meta:
+        db_table = 'planetary_aspects'
+        ordering = ['orb_degree']
+
+    def __str__(self):
+        return f'{self.planet_1} {self.aspect_type} {self.planet_2} (orb {self.orb_degree}°)'
+
+
+class DashaPeriod(models.Model):
+    """Table 13: dasha_periods — Vedic Vimshottari Mahadasha & Antardasha cycles."""
+
+    dasha_id = models.AutoField(primary_key=True)
+    chart = models.ForeignKey(
+        NatalChart,
+        on_delete=models.CASCADE,
+        db_column='chart_id',
+        related_name='dashas',
+    )
+    maha_dasha_lord = models.CharField(max_length=30)
+    antar_dasha_lord = models.CharField(max_length=30)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    calculation_method = models.CharField(max_length=50, default='Vimshottari')
+
+    class Meta:
+        db_table = 'dasha_periods'
+        ordering = ['start_date']
+
+    def __str__(self):
+        return f'{self.maha_dasha_lord}/{self.antar_dasha_lord} ({self.start_date} - {self.end_date})'
+
+
+class AstroEvent(models.Model):
+    """Table 14: astro_events — Date-wise planetary events and market comparison cycles."""
+
+    astro_event_id = models.AutoField(primary_key=True)
+    source = models.ForeignKey(
+        DataSource,
+        on_delete=models.PROTECT,
+        db_column='source_id',
+        related_name='astro_events',
+    )
+    event_date = models.DateField()
+    event_type = models.CharField(max_length=50)
+    planet_1 = models.CharField(max_length=30)
+    planet_2 = models.CharField(max_length=30, blank=True, default='')
+    zodiac_sign = models.CharField(max_length=30, blank=True, default='')
+    start_datetime = models.DateTimeField(null=True, blank=True)
+    end_datetime = models.DateTimeField(null=True, blank=True)
+    description = models.TextField(blank=True, default='')
+
+    class Meta:
+        db_table = 'astro_events'
+        ordering = ['-event_date']
+
+    def __str__(self):
+        return f'{self.event_type}: {self.planet_1} ({self.event_date})'
+
+
+# ==============================================================================
+# Category D: Machine Learning Tables (Tables 15 - 17)
+# ==============================================================================
+
+class ModelExperiment(models.Model):
+    """Table 15: model_experiments — ML experiment configurations and splits."""
+
+    experiment_id = models.AutoField(primary_key=True)
+    model_name = models.CharField(max_length=100)
+    algorithm_name = models.CharField(max_length=100)
+    feature_group = models.CharField(max_length=100)
+    target_variable = models.CharField(max_length=100)
+    task_type = models.CharField(max_length=30)
+    train_start_date = models.DateField()
+    train_end_date = models.DateField()
+    test_start_date = models.DateField()
+    test_end_date = models.DateField()
+    random_seed = models.IntegerField(default=42)
+    hyperparameters_json = models.TextField(default='{}')
+    dataset_version = models.CharField(max_length=50, default='v1.0')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'model_experiments'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.model_name} ({self.algorithm_name})'
+
+
+class ModelMetric(models.Model):
+    """Table 16: model_metrics — Evaluation metrics for trained ML experiments."""
+
+    metric_id = models.AutoField(primary_key=True)
+    experiment = models.ForeignKey(
+        ModelExperiment,
+        on_delete=models.CASCADE,
+        db_column='experiment_id',
+        related_name='metrics',
+    )
+    metric_name = models.CharField(max_length=50)
+    metric_value = models.DecimalField(max_digits=15, decimal_places=6)
+    data_split = models.CharField(max_length=30)
+    calculated_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'model_metrics'
+
+    def __str__(self):
+        return f'{self.experiment.model_name} {self.metric_name}={self.metric_value}'
+
+
+class Prediction(models.Model):
+    """Table 17: predictions — Investor-level OR instrument-level ML predictions."""
+
+    prediction_id = models.AutoField(primary_key=True)
+    experiment = models.ForeignKey(
+        ModelExperiment,
+        on_delete=models.CASCADE,
+        db_column='experiment_id',
+        related_name='predictions',
+    )
+    investor = models.ForeignKey(
+        'investors.Investor',
+        on_delete=models.CASCADE,
+        db_column='investor_id',
+        null=True,
+        blank=True,
+        related_name='predictions',
+    )
+    instrument = models.ForeignKey(
+        Instrument,
+        on_delete=models.CASCADE,
+        db_column='instrument_id',
+        null=True,
+        blank=True,
+        related_name='predictions',
+    )
+    prediction_date = models.DateField()
+    target_variable = models.CharField(max_length=100)
+    actual_value = models.DecimalField(max_digits=15, decimal_places=6, null=True, blank=True)
+    predicted_value = models.DecimalField(max_digits=15, decimal_places=6, null=True, blank=True)
+    predicted_class = models.CharField(max_length=50, blank=True, default='')
+    probability = models.DecimalField(max_digits=8, decimal_places=6, null=True, blank=True)
+
+    class Meta:
+        db_table = 'predictions'
+        ordering = ['-prediction_date']
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    (Q(investor__isnull=False) & Q(instrument__isnull=True))
+                    | (Q(investor__isnull=True) & Q(instrument__isnull=False))
+                ),
+                name='prediction_xor_investor_instrument',
+            )
+        ]
+
+    def __str__(self):
+        scope = self.investor.participant_code if self.investor_id else self.instrument.symbol
+        return f'{scope} -> {self.target_variable} ({self.predicted_class or self.predicted_value})'
+
+
+# ==============================================================================
+# Category E: Statistical Analysis Table (Table 18)
+# ==============================================================================
+
+class StatisticalTest(models.Model):
+    """Table 18: statistical_tests — Correlation, regression, ANOVA, Chi-square test logs."""
+
+    test_id = models.AutoField(primary_key=True)
+    test_name = models.CharField(max_length=100)
+    method_name = models.CharField(max_length=100)
+    variable_x = models.CharField(max_length=100)
+    variable_y = models.CharField(max_length=100)
+    test_statistic = models.DecimalField(max_digits=15, decimal_places=6)
+    p_value = models.DecimalField(max_digits=15, decimal_places=8)
+    confidence_level = models.DecimalField(max_digits=5, decimal_places=2, default=95.00)
+    ci_lower = models.DecimalField(max_digits=15, decimal_places=6, null=True, blank=True)
+    ci_upper = models.DecimalField(max_digits=15, decimal_places=6, null=True, blank=True)
+    sample_size = models.IntegerField()
+    result_interpretation = models.TextField()
+    experiment = models.ForeignKey(
+        ModelExperiment,
+        on_delete=models.SET_NULL,
+        db_column='experiment_id',
+        null=True,
+        blank=True,
+        related_name='statistical_tests',
+    )
+    run_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'statistical_tests'
+        ordering = ['-run_at']
+
+    def __str__(self):
+        return f'{self.test_name} (p={self.p_value})'

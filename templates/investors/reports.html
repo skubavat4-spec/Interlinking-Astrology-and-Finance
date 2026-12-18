@@ -1,0 +1,80 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}09. Reports | AstroFinance{% endblock %}
+{% block page_title %}09. Reports{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-body d-flex flex-column justify-content-between">
+                <div>
+                    <div class="kpi-icon badge-soft-rose mb-3"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+                    <h5 class="fw-bold">Complete Personal Research Report (PDF)</h5>
+                    <p class="text-muted small">
+                        Includes Participant Profile, Consent Status, Sidereal Birth Chart table, Behavioral Finance Scores, Performance Ledger, and ML Research Observations.
+                    </p>
+                </div>
+                <a href="{% url 'download_full_pdf' %}" class="btn btn-primary fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                    <i class="bi bi-download me-1"></i> Download Full Research PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-body d-flex flex-column justify-content-between">
+                <div>
+                    <div class="kpi-icon badge-soft-amber mb-3"><i class="bi bi-moon-stars-fill"></i></div>
+                    <h5 class="fw-bold">Vedic Sidereal Birth Chart &amp; Dasha Report (PDF)</h5>
+                    <p class="text-muted small">
+                        Exports your planetary longitudes, signs, house placements, planetary aspects, and Vimshottari Mahadasha/Antardasha timeline.
+                    </p>
+                </div>
+                <a href="{% url 'download_chart_pdf' %}" class="btn btn-outline-primary fw-semibold {% if not has_chart %}disabled{% endif %}">
+                    <i class="bi bi-download me-1"></i> Download Birth Chart PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="pro-card h-100">
+            <div class="pro-card-body d-flex flex-column justify-content-between">
+                <div>
+                    <span class="badge badge-soft-emerald mb-2">CSV Export · {{ perf_count }} rows</span>
+                    <h6 class="fw-bold">Investment Performance CSV</h6>
+                    <p class="text-muted small">Period-level ROI, P&amp;L, Sharpe ratio, win rate, and holding period dataset.</p>
+                </div>
+                <a href="{% url 'download_performance_csv' %}" class="btn btn-sm btn-outline-dark fw-semibold">Download CSV</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="pro-card h-100">
+            <div class="pro-card-body d-flex flex-column justify-content-between">
+                <div>
+                    <span class="badge badge-soft-indigo mb-2">CSV Export</span>
+                    <h6 class="fw-bold">Planetary Positions CSV</h6>
+                    <p class="text-muted small">Exact sidereal degrees, zodiac signs, houses, speeds, and retrograde flags.</p>
+                </div>
+                <a href="{% url 'download_astrology_csv' %}" class="btn btn-sm btn-outline-dark fw-semibold {% if not has_chart %}disabled{% endif %}">Download CSV</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="pro-card h-100">
+            <div class="pro-card-body d-flex flex-column justify-content-between">
+                <div>
+                    <span class="badge badge-soft-amber mb-2">CSV Export · {{ survey_count }} rows</span>
+                    <h6 class="fw-bold">Behavioral Survey CSV</h6>
+                    <p class="text-muted small">Risk tolerance, financial literacy, astrology belief, overconfidence, loss aversion &amp; herd scores.</p>
+                </div>
+                <a href="{% url 'download_survey_csv' %}" class="btn btn-sm btn-outline-dark fw-semibold">Download CSV</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

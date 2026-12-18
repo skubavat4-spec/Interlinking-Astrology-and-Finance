@@ -1,0 +1,74 @@
+<svg viewBox="0 0 420 420" class="kundali-svg">
+    <defs>
+        <linearGradient id="kundaliBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fffdf5"/>
+            <stop offset="100%" stop-color="#fef9eb"/>
+        </linearGradient>
+    </defs>
+    <rect x="8" y="8" width="404" height="404" fill="url(#kundaliBg)" stroke="#9a3412" stroke-width="3" rx="8"/>
+    <rect x="14" y="14" width="392" height="392" fill="none" stroke="#d97706" stroke-width="1" rx="4"/>
+    <line x1="14" y1="14" x2="406" y2="406" stroke="#b45309" stroke-width="1.4"/>
+    <line x1="406" y1="14" x2="14" y2="406" stroke="#b45309" stroke-width="1.4"/>
+    <polygon points="210,14 406,210 210,406 14,210" fill="none" stroke="#9a3412" stroke-width="2"/>
+
+    <!-- House 1 (Top Center Diamond - Lagna) -->
+    <text x="210" y="66" text-anchor="middle" font-size="10.5" fill="#9a3412" font-weight="700">Rashi {{ h.1.sign_num }} · {{ h.1.sign_short }}</text>
+    <text x="210" y="96" text-anchor="middle" font-size="13" fill="#1e1b4b" font-weight="800">{{ h.1.planets_line1 }}</text>
+    {% if h.1.planets_line2 %}<text x="210" y="114" text-anchor="middle" font-size="12" fill="#4f46e5" font-weight="700">{{ h.1.planets_line2 }}</text>{% endif %}
+    {% if h.1.planets_line3 %}<text x="210" y="130" text-anchor="middle" font-size="11" fill="#be123c" font-weight="700">{{ h.1.planets_line3 }}</text>{% endif %}
+
+    <!-- House 2 (Top Left Triangle) -->
+    <text x="112" y="34" text-anchor="middle" font-size="9.5" fill="#9a3412" font-weight="700">{{ h.2.sign_num }} · {{ h.2.sign_short }}</text>
+    <text x="112" y="54" text-anchor="middle" font-size="12" fill="#1e1b4b" font-weight="700">{{ h.2.planets_line1 }}</text>
+    {% if h.2.planets_line2 %}<text x="112" y="70" text-anchor="middle" font-size="11" fill="#4f46e5" font-weight="700">{{ h.2.planets_line2 }}</text>{% endif %}
+
+    <!-- House 3 (Left Upper Triangle) -->
+    <text x="56" y="92" text-anchor="middle" font-size="9.5" fill="#9a3412" font-weight="700">{{ h.3.sign_num }} · {{ h.3.sign_short }}</text>
+    <text x="56" y="112" text-anchor="middle" font-size="12" fill="#1e1b4b" font-weight="700">{{ h.3.planets_line1 }}</text>
+    {% if h.3.planets_line2 %}<text x="56" y="128" text-anchor="middle" font-size="11" fill="#4f46e5" font-weight="700">{{ h.3.planets_line2 }}</text>{% endif %}
+
+    <!-- House 4 (Left Center Diamond) -->
+    <text x="112" y="182" text-anchor="middle" font-size="10.5" fill="#9a3412" font-weight="700">{{ h.4.sign_num }} · {{ h.4.sign_short }}</text>
+    <text x="112" y="210" text-anchor="middle" font-size="13" fill="#1e1b4b" font-weight="800">{{ h.4.planets_line1 }}</text>
+    {% if h.4.planets_line2 %}<text x="112" y="228" text-anchor="middle" font-size="12" fill="#4f46e5" font-weight="700">{{ h.4.planets_line2 }}</text>{% endif %}
+
+    <!-- House 5 (Left Lower Triangle) -->
+    <text x="56" y="294" text-anchor="middle" font-size="9.5" fill="#9a3412" font-weight="700">{{ h.5.sign_num }} · {{ h.5.sign_short }}</text>
+    <text x="56" y="314" text-anchor="middle" font-size="12" fill="#1e1b4b" font-weight="700">{{ h.5.planets_line1 }}</text>
+    {% if h.5.planets_line2 %}<text x="56" y="330" text-anchor="middle" font-size="11" fill="#4f46e5" font-weight="700">{{ h.5.planets_line2 }}</text>{% endif %}
+
+    <!-- House 6 (Bottom Left Triangle) -->
+    <text x="112" y="352" text-anchor="middle" font-size="9.5" fill="#9a3412" font-weight="700">{{ h.6.sign_num }} · {{ h.6.sign_short }}</text>
+    <text x="112" y="372" text-anchor="middle" font-size="12" fill="#1e1b4b" font-weight="700">{{ h.6.planets_line1 }}</text>
+    {% if h.6.planets_line2 %}<text x="112" y="388" text-anchor="middle" font-size="11" fill="#4f46e5" font-weight="700">{{ h.6.planets_line2 }}</text>{% endif %}
+
+    <!-- House 7 (Bottom Center Diamond) -->
+    <text x="210" y="286" text-anchor="middle" font-size="10.5" fill="#9a3412" font-weight="700">{{ h.7.sign_num }} · {{ h.7.sign_short }}</text>
+    <text x="210" y="314" text-anchor="middle" font-size="13" fill="#1e1b4b" font-weight="800">{{ h.7.planets_line1 }}</text>
+    {% if h.7.planets_line2 %}<text x="210" y="332" text-anchor="middle" font-size="12" fill="#4f46e5" font-weight="700">{{ h.7.planets_line2 }}</text>{% endif %}
+
+    <!-- House 8 (Bottom Right Triangle) -->
+    <text x="308" y="352" text-anchor="middle" font-size="9.5" fill="#9a3412" font-weight="700">{{ h.8.sign_num }} · {{ h.8.sign_short }}</text>
+    <text x="308" y="372" text-anchor="middle" font-size="12" fill="#1e1b4b" font-weight="700">{{ h.8.planets_line1 }}</text>
+    {% if h.8.planets_line2 %}<text x="308" y="388" text-anchor="middle" font-size="11" fill="#4f46e5" font-weight="700">{{ h.8.planets_line2 }}</text>{% endif %}
+
+    <!-- House 9 (Right Lower Triangle) -->
+    <text x="364" y="294" text-anchor="middle" font-size="9.5" fill="#9a3412" font-weight="700">{{ h.9.sign_num }} · {{ h.9.sign_short }}</text>
+    <text x="364" y="314" text-anchor="middle" font-size="12" fill="#1e1b4b" font-weight="700">{{ h.9.planets_line1 }}</text>
+    {% if h.9.planets_line2 %}<text x="364" y="330" text-anchor="middle" font-size="11" fill="#4f46e5" font-weight="700">{{ h.9.planets_line2 }}</text>{% endif %}
+
+    <!-- House 10 (Right Center Diamond) -->
+    <text x="308" y="182" text-anchor="middle" font-size="10.5" fill="#9a3412" font-weight="700">{{ h.10.sign_num }} · {{ h.10.sign_short }}</text>
+    <text x="308" y="210" text-anchor="middle" font-size="13" fill="#1e1b4b" font-weight="800">{{ h.10.planets_line1 }}</text>
+    {% if h.10.planets_line2 %}<text x="308" y="228" text-anchor="middle" font-size="12" fill="#4f46e5" font-weight="700">{{ h.10.planets_line2 }}</text>{% endif %}
+
+    <!-- House 11 (Right Upper Triangle) -->
+    <text x="364" y="92" text-anchor="middle" font-size="9.5" fill="#9a3412" font-weight="700">{{ h.11.sign_num }} · {{ h.11.sign_short }}</text>
+    <text x="364" y="112" text-anchor="middle" font-size="12" fill="#1e1b4b" font-weight="700">{{ h.11.planets_line1 }}</text>
+    {% if h.11.planets_line2 %}<text x="364" y="128" text-anchor="middle" font-size="11" fill="#4f46e5" font-weight="700">{{ h.11.planets_line2 }}</text>{% endif %}
+
+    <!-- House 12 (Top Right Triangle) -->
+    <text x="308" y="34" text-anchor="middle" font-size="9.5" fill="#9a3412" font-weight="700">{{ h.12.sign_num }} · {{ h.12.sign_short }}</text>
+    <text x="308" y="54" text-anchor="middle" font-size="12" fill="#1e1b4b" font-weight="700">{{ h.12.planets_line1 }}</text>
+    {% if h.12.planets_line2 %}<text x="308" y="70" text-anchor="middle" font-size="11" fill="#4f46e5" font-weight="700">{{ h.12.planets_line2 }}</text>{% endif %}
+</svg>

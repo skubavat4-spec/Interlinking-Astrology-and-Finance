@@ -1,0 +1,38 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}19-Table Database & Research Overview | AstroFinance{% endblock %}
+{% block page_title %}Research Admin · 19-Table Database Integrity{% endblock %}
+
+{% block content %}
+<div class="pro-card mb-4">
+    <div class="pro-card-header">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-database-check me-1 text-success"></i> Fixed 19-Table Relational Schema Verification</h6>
+            <small class="text-muted">All 19 proposed tables connected via Primary &amp; Foreign Keys</small>
+        </div>
+        <form method="post" action="{% url 'rerun_ml_suite' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                <i class="bi bi-play-fill me-1"></i> Re-run ML &amp; Statistical Suite
+            </button>
+        </form>
+    </div>
+    <div class="pro-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover table-modern mb-0">
+                <thead>
+                    <tr><th>Category</th><th>Table Name</th><th>Row Count</th></tr>
+                </thead>
+                <tbody>
+                    {% for cat, name, cnt in table_inventory %}
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ cat }}</span></td>
+                        <td class="fw-bold"><code>{{ name }}</code></td>
+                        <td><span class="badge badge-soft-indigo">{{ cnt }} records</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

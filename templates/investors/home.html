@@ -1,0 +1,349 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}01. Dashboard Home | AstroFinance{% endblock %}
+{% block page_title %}01. Dashboard Home{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<div class="hero-banner mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge bg-warning text-dark fw-semibold px-3 py-1 rounded-pill">
+                    <i class="bi bi-stars me-1"></i> {{ investor.participant_code }}
+                </span>
+                {% if latest_consent and latest_consent.consent_given %}
+                    <span class="badge bg-success bg-opacity-75 rounded-pill px-3 py-1"><i class="bi bi-shield-check me-1"></i> Consent Active</span>
+                {% else %}
+                    <span class="badge bg-danger rounded-pill px-3 py-1"><i class="bi bi-exclamation-triangle me-1"></i> Consent Pending</span>
+                {% endif %}
+                {% if current_dasha %}
+                    <span class="badge bg-light text-dark rounded-pill px-3 py-1">
+                        <i class="bi bi-clock-history me-1 text-primary"></i> Active Dasha: {{ current_dasha.maha_dasha_lord }} / {{ current_dasha.antar_dasha_lord }}
+                    </span>
+                {% endif %}
+            </div>
+            <h3 class="fw-bold mb-1">Welcome back, {{ request.user.username }}</h3>
+            <p class="text-white-50 mb-0 small">
+                Track your sidereal natal chart, behavioral finance profile, portfolio performance, and empirical research observations in one unified portal.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <div class="d-inline-block text-start p-3 rounded-3" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); min-width: 230px;">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-white-50">Profile Completion</span>
+                    <span class="fw-bold text-warning">{{ nav_completion_pct }}%</span>
+                </div>
+                <div class="progress mb-2" style="height: 8px; background: rgba(255,255,255,0.16);">
+                    <div class="progress-bar bg-warning" style="width: {{ nav_completion_pct }}%;"></div>
+                </div>
+                <a href="{% url next_cta_url %}" class="btn btn-warning btn-sm w-100 fw-semibold text-dark">
+                    {{ next_cta_label }} <i class="bi bi-arrow-right-short"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Onboarding Workflow Stepper -->
+<div class="pro-card mb-4">
+    <div class="pro-card-body py-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-bold text-muted me-2 text-uppercase">Journey Progress:</span>
+            <a href="{% url 'settings_consent' %}" class="step-pill {% if nav_status.consent %}done{% endif %}">
+                <i class="bi {% if nav_status.consent %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> 1. Consent
+            </a>
+            <a href="{% url 'investor_profile' %}" class="step-pill {% if nav_status.profile %}done{% endif %}">
+                <i class="bi {% if nav_status.profile %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> 2. Profile
+            </a>
+            <a href="{% url 'birth_details' %}" class="step-pill {% if nav_status.birth %}done{% endif %}">
+                <i class="bi {% if nav_status.birth %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> 3. Birth Details
+            </a>
+            <a href="{% url 'my_birth_chart' %}" class="step-pill {% if nav_status.chart %}done{% endif %}">
+                <i class="bi {% if nav_status.chart %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> 4. Birth Chart
+            </a>
+            <a href="{% url 'investment_questionnaire' %}" class="step-pill {% if nav_status.investment_q %}done{% endif %}">
+                <i class="bi {% if nav_status.investment_q %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> 5. Investment Q
+            </a>
+            <a href="{% url 'behavioral_finance' %}" class="step-pill {% if nav_status.behavioral_q %}done{% endif %}">
+                <i class="bi {% if nav_status.behavioral_q %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> 6. Behavioral Q
+            </a>
+            <a href="{% url 'investment_performance' %}" class="step-pill {% if nav_status.performance %}done{% endif %}">
+                <i class="bi {% if nav_status.performance %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> 7. Performance
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 4 KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-semibold">Investment Profile</div>
+                    <h4 class="fw-bold mt-1 mb-1">
+                        {% if latest_survey and latest_survey.risk_tolerance %}{{ latest_survey.risk_tolerance }} Risk{% else %}Not Set{% endif %}
+                    </h4>
+                    <small class="text-muted">
+                        {% if latest_survey and latest_survey.investment_experience_years %}
+                            {{ latest_survey.investment_experience_years }} yrs experience
+                        {% else %}
+                            Complete Investment Q
+                        {% endif %}
+                    </small>
+                </div>
+                <span class="kpi-icon badge-soft-indigo"><i class="bi bi-briefcase"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-semibold">Latest Portfolio ROI</div>
+                    <h4 class="fw-bold mt-1 mb-1 {% if latest_perf and latest_perf.roi_pct >= 0 %}text-success{% endif %}">
+                        {% if latest_perf %}{{ latest_perf.roi_pct|floatformat:2 }}%{% else %}--{% endif %}
+                    </h4>
+                    <small class="text-muted">
+                        {% if latest_perf %}Sharpe: {{ latest_perf.sharpe_ratio|floatformat:2 }} · Win: {{ latest_perf.win_rate_pct|floatformat:1 }}%{% else %}Submit Performance{% endif %}
+                    </small>
+                </div>
+                <span class="kpi-icon badge-soft-emerald"><i class="bi bi-graph-up-arrow"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-semibold">Vedic Natal Signature</div>
+                    <h4 class="fw-bold mt-1 mb-1">
+                        {% if asc_pos %}{{ asc_pos.zodiac_sign }} Lagna{% else %}Pending{% endif %}
+                    </h4>
+                    <small class="text-muted">
+                        {% if moon_pos and moon_nak %}
+                            {{ moon_nak.nakshatra }} (P{{ moon_nak.pada }}) · Moon: {{ moon_pos.zodiac_sign }}
+                        {% else %}
+                            Enter Birth Details
+                        {% endif %}
+                    </small>
+                </div>
+                <span class="kpi-icon badge-soft-amber"><i class="bi bi-moon-stars"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-semibold">Financial Literacy</div>
+                    <h4 class="fw-bold mt-1 mb-1">
+                        {% if latest_survey and latest_survey.financial_literacy_score %}
+                            {{ latest_survey.financial_literacy_score|floatformat:0 }}/100
+                        {% else %}--{% endif %}
+                    </h4>
+                    <small class="text-muted">
+                        {% if latest_survey and latest_survey.astrology_belief_score %}
+                            Astro Belief: {{ latest_survey.astrology_belief_score|floatformat:0 }}/100
+                        {% else %}
+                            Take Behavioral Survey
+                        {% endif %}
+                    </small>
+                </div>
+                <span class="kpi-icon badge-soft-rose"><i class="bi bi-activity"></i></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-line me-1 text-primary"></i> Investment ROI vs Portfolio Return</h6>
+                    <small class="text-muted">Period-over-period performance history</small>
+                </div>
+                <a href="{% url 'investment_performance' %}" class="btn btn-sm btn-outline-primary">Add Period</a>
+            </div>
+            <div class="pro-card-body">
+                {% if has_perf_data %}
+                    <canvas id="homePerfChart" height="145"></canvas>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-graph-up display-6 d-block mb-2 text-primary opacity-50"></i>
+                        <div class="fw-semibold text-dark mb-1">No performance periods recorded yet</div>
+                        <p class="small mb-3">Log your quarterly or monthly ROI to unlock your portfolio return trend chart.</p>
+                        <a href="{% url 'investment_performance' %}" class="btn btn-sm btn-primary" style="background:#4f46e5;border-color:#4f46e5;">Log Performance</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-pentagon me-1 text-warning"></i> Behavioral Profile vs Cohort</h6>
+                    <small class="text-muted">Psychological factors (0–100 scale)</small>
+                </div>
+                <a href="{% url 'behavioral_finance' %}" class="btn btn-sm btn-outline-secondary">Update</a>
+            </div>
+            <div class="pro-card-body">
+                {% if has_beh_data %}
+                    <canvas id="homeRadarChart" height="190"></canvas>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-pentagon display-6 d-block mb-2 text-warning opacity-75"></i>
+                        <div class="fw-semibold text-dark mb-1">Behavioral radar pending</div>
+                        <p class="small mb-3">Complete the 5-factor behavioral survey to compare your profile with the study cohort.</p>
+                        <a href="{% url 'behavioral_finance' %}" class="btn btn-sm btn-outline-primary">Take Survey</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Research Results & Recent Astrological Market Events -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-cpu me-1 text-primary"></i> Latest Research Observations</h6>
+                <a href="{% url 'my_research_results' %}" class="small fw-semibold text-decoration-none">Full Analysis</a>
+            </div>
+            <div class="pro-card-body">
+                {% if latest_preds %}
+                    <div class="list-group list-group-flush">
+                        {% for pr in latest_preds %}
+                        <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold small">{{ pr.experiment.model_name }}</div>
+                                <small class="text-muted">{{ pr.target_variable }} · {{ pr.prediction_date }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge badge-soft-indigo">{{ pr.predicted_class|default:pr.predicted_value }}</span>
+                                {% if pr.probability %}
+                                    <div class="small text-muted mt-1">Conf: {% widthratio pr.probability 1 100 %}%</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">Complete your Birth Chart, Behavioral Survey, and Performance sections to generate personalized ML research observations.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-calendar2-event me-1 text-warning"></i> Recent Market Astro-Events</h6>
+                <span class="badge badge-soft-amber">Planetary Cycles</span>
+            </div>
+            <div class="pro-card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-modern mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Event</th>
+                                <th>Planets</th>
+                                <th>Sign</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ev in recent_astro_events %}
+                            <tr>
+                                <td class="text-nowrap">{{ ev.event_date }}</td>
+                                <td class="fw-semibold">{{ ev.event_type }}</td>
+                                <td>{{ ev.planet_1 }}{% if ev.planet_2 %} / {{ ev.planet_2 }}{% endif %}</td>
+                                <td><span class="badge bg-light text-dark border">{{ ev.zodiac_sign }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-muted text-center">No astro events logged.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+{% if has_perf_data %}
+const perfData = {{ perf_chart_json|safe }};
+new Chart(document.getElementById('homePerfChart'), {
+    type: 'line',
+    data: {
+        labels: perfData.labels,
+        datasets: [
+            {
+                label: 'ROI (%)',
+                data: perfData.roi,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79,70,229,0.12)',
+                fill: true,
+                tension: 0.35,
+                borderWidth: 2.5
+            },
+            {
+                label: 'Portfolio Return (%)',
+                data: perfData.portfolio,
+                borderColor: '#d97706',
+                borderDash: [5, 4],
+                tension: 0.35,
+                borderWidth: 2
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } },
+        scales: { y: { grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+    }
+});
+{% endif %}
+
+{% if has_beh_data %}
+const radarData = {{ radar_chart_json|safe }};
+new Chart(document.getElementById('homeRadarChart'), {
+    type: 'radar',
+    data: {
+        labels: radarData.labels,
+        datasets: [
+            {
+                label: 'You',
+                data: radarData.mine,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79,70,229,0.22)',
+                pointBackgroundColor: '#4f46e5'
+            },
+            {
+                label: 'Cohort Avg',
+                data: radarData.cohort,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245,158,11,0.12)',
+                pointBackgroundColor: '#f59e0b'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: { r: { min: 0, max: 100, ticks: { stepSize: 25 } } }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

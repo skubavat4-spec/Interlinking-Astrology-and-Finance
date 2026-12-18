@@ -1,0 +1,488 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}04. My Birth Chart (Janam Kundali) | AstroFinance{% endblock %}
+{% block page_title %}04. My Birth Chart &amp; Janam Kundali{% endblock %}
+
+{% block content %}
+{% if not chart %}
+<div class="pro-card p-5 text-center">
+    <i class="bi bi-moon-stars display-4 text-warning mb-3 d-block"></i>
+    <h5 class="fw-bold">No Janam Kundali Generated Yet</h5>
+    <p class="text-muted small mb-3">Enter your Date of Birth, Exact Birth Time, and Birth Place to calculate your birth-time Nakshatra, D1 Lagna Kundali, D9 Navamsa, and Vimshottari Dasha.</p>
+    <a href="{% url 'birth_details' %}" class="btn btn-primary px-4" style="background:#4f46e5;border-color:#4f46e5;">Enter Birth Details &amp; Generate Kundali</a>
+</div>
+{% else %}
+
+<!-- 1. Birth Details Summary & Generate / Download Actions -->
+<div class="hero-banner mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill">
+                    <i class="bi bi-stars me-1"></i> Calculated for Exact Birth Time (Not Present Time)
+                </span>
+                <span class="badge bg-light text-dark rounded-pill px-3 py-1">{{ chart.astrology_system }} · {{ chart.zodiac_type }} · {{ chart.ayanamsa }}</span>
+            </div>
+            <h4 class="fw-bold mb-1">Janam Kundali — {{ birth_detail.birth_place }}</h4>
+            <div class="text-white-50 small d-flex flex-wrap gap-3">
+                <span><i class="bi bi-calendar3 me-1 text-warning"></i> DOB: <strong class="text-white">{{ birth_detail.birth_date|date:"d M Y" }}</strong></span>
+                <span><i class="bi bi-clock me-1 text-warning"></i> Exact Time: <strong class="text-white">{{ birth_detail.birth_time|time:"H:i" }} ({{ birth_detail.timezone }})</strong></span>
+                <span><i class="bi bi-geo-alt me-1 text-warning"></i> Lat/Lon: <strong class="text-white">{{ birth_detail.latitude|floatformat:4 }}°, {{ birth_detail.longitude|floatformat:4 }}°</strong></span>
+            </div>
+        </div>
+        <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="regenerate">
+                <button type="submit" class="btn btn-warning fw-semibold text-dark">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Generate / Refresh Kundali
+                </button>
+            </form>
+            <a href="{% url 'download_chart_pdf' %}" class="btn btn-outline-light fw-semibold">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Download Kundali PDF
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 2. North Indian D1 Janam Kundali Chart + Sidereal Wheel -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-diamond-half me-1 text-warning"></i> Janam Kundali (D1 Lagna Chart)</h6>
+                    <small class="text-muted">12 Houses (Bhav), Rashi Numbers &amp; Natal Grahas</small>
+                </div>
+                <span class="badge badge-soft-amber">Lagna: {{ asc.zodiac_sign }}</span>
+            </div>
+            <div class="pro-card-body">
+                {% include 'investors/_kundali_svg.html' with h=houses %}
+                <div class="text-center mt-2 text-muted" style="font-size: 0.76rem;">
+                    <strong>Legend:</strong> As = Ascendant (Lagna) · Su = Sun · Mo = Moon · Ma = Mars · Me = Mercury · Ju = Jupiter · Ve = Venus · Sa = Saturn · Ra = Rahu · Ke = Ketu · (R) = Retrograde
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-compass me-1 text-primary"></i> 360° Sidereal Zodiac Wheel</h6>
+                    <small class="text-muted">Exact Birth-Time Planetary Longitudes</small>
+                </div>
+                <span class="badge badge-soft-indigo">{{ chart.ephemeris_version }}</span>
+            </div>
+            <div class="pro-card-body d-flex flex-column align-items-center justify-content-center">
+                <svg id="zodiacWheelSvg" viewBox="0 0 400 400" class="kundali-svg"></svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Janam Kundali Details: Birth Nakshatra, Pada & Basic Astrology Details -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-person-vcard me-1 text-primary"></i> Birth Information</h6>
+            </div>
+            <div class="pro-card-body p-0">
+                <table class="table table-sm table-modern mb-0">
+                    <tbody>
+                        <tr><td class="text-muted ps-3">Date of Birth</td><td class="fw-semibold pe-3 text-end">{{ birth_detail.birth_date|date:"d M Y" }}</td></tr>
+                        <tr><td class="text-muted ps-3">Exact Birth Time</td><td class="fw-semibold pe-3 text-end">{{ birth_detail.birth_time|time:"H:i" }} ({{ birth_detail.timezone }})</td></tr>
+                        <tr><td class="text-muted ps-3">Birth Place</td><td class="fw-semibold pe-3 text-end">{{ birth_detail.birth_place }}</td></tr>
+                        <tr><td class="text-muted ps-3">Latitude &amp; Longitude</td><td class="fw-semibold pe-3 text-end">{{ birth_detail.latitude|floatformat:4 }}°, {{ birth_detail.longitude|floatformat:4 }}°</td></tr>
+                        <tr><td class="text-muted ps-3">Time Accuracy</td><td class="fw-semibold pe-3 text-end">{{ birth_detail.birth_time_accuracy }}</td></tr>
+                        <tr><td class="text-muted ps-3">House System</td><td class="fw-semibold pe-3 text-end">{{ chart.house_system }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-moon-stars-fill me-1 text-warning"></i> Basic Astrology Details (Birth-Time Nakshatra &amp; Rashis)</h6>
+            </div>
+            <div class="pro-card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="small text-muted fw-semibold">Janma Nakshatra</div>
+                            <div class="fs-5 fw-bold text-primary mt-1">{{ moon_nak.nakshatra }}</div>
+                            <small class="text-muted">Lord: {{ moon_nak.lord }}</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="small text-muted fw-semibold">Nakshatra Pada</div>
+                            <div class="fs-5 fw-bold text-warning mt-1">Pada {{ moon_nak.pada }}</div>
+                            <small class="text-muted">Quarter {{ moon_nak.pada }} of 4</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="small text-muted fw-semibold">Lagna (Ascendant)</div>
+                            <div class="fs-5 fw-bold text-dark mt-1">{{ asc.zodiac_sign }}</div>
+                            <small class="text-muted">{{ asc_nak.nakshatra }} (P{{ asc_nak.pada }})</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="small text-muted fw-semibold">Janma Rashi (Moon Sign)</div>
+                            <div class="fs-5 fw-bold text-dark mt-1">{{ moon.zodiac_sign }}</div>
+                            <small class="text-muted">House {{ moon.house_number }}</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="small text-muted fw-semibold">Surya Rashi (Sun Sign)</div>
+                            <div class="fs-5 fw-bold text-dark mt-1">{{ sun.zodiac_sign }}</div>
+                            <small class="text-muted">{{ sun_nak.nakshatra }} (P{{ sun_nak.pada }})</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="small text-muted fw-semibold">Ayanamsha</div>
+                            <div class="fs-5 fw-bold text-dark mt-1">{{ chart.ayanamsa }}</div>
+                            <small class="text-muted">{{ retro_count }} Retrograde Grahas</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Planetary Positions Table -->
+<div class="pro-card mb-4">
+    <div class="pro-card-header">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-table me-1 text-primary"></i> Planetary Positions Table</h6>
+            <small class="text-muted">Rashi, Bhav (House), Exact Degree, Birth Nakshatra &amp; Pada</small>
+        </div>
+    </div>
+    <div class="pro-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>Planet</th>
+                        <th>Rashi (Sign)</th>
+                        <th>House</th>
+                        <th>Degree</th>
+                        <th>Nakshatra</th>
+                        <th>Pada</th>
+                        <th>Motion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in enriched_positions %}
+                    <tr>
+                        <td class="fw-bold">{{ item.obj.planet_name }}</td>
+                        <td><span class="badge badge-soft-indigo">{{ item.obj.zodiac_sign }} ({{ item.rashi_num }})</span></td>
+                        <td>House {{ item.obj.house_number }}</td>
+                        <td class="fw-semibold">{{ item.deg_min }}</td>
+                        <td>{{ item.nakshatra }} <small class="text-muted">({{ item.nak_lord }})</small></td>
+                        <td><span class="badge bg-light text-dark border">Pada {{ item.pada }}</span></td>
+                        <td>
+                            {% if item.obj.retrograde %}
+                                <span class="badge badge-soft-rose">Retrograde (R)</span>
+                            {% else %}
+                                <span class="badge badge-soft-emerald">Direct</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 5. Navamsa D9 Chart -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap me-1 text-warning"></i> Navamsa Chart (D9)</h6>
+                    <small class="text-muted">Divisional 1/9th Harmonic Chart</small>
+                </div>
+                <span class="badge badge-soft-amber">D9 Lagna: {{ d9_data.d9_asc_sign }}</span>
+            </div>
+            <div class="pro-card-body">
+                {% include 'investors/_kundali_svg.html' with h=d9_data.houses %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0">D9 Navamsa Planetary Placements</h6>
+                <span class="small text-muted">D1 vs D9 Strength &amp; Vargottama</span>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover table-modern mb-0">
+                        <thead>
+                            <tr><th>Planet</th><th>D1 Rashi</th><th>D9 Navamsa Rashi</th><th>D9 House</th><th>D9 Lord</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for r in d9_data.rows %}
+                            <tr>
+                                <td class="fw-bold">{{ r.planet_name }}</td>
+                                <td>{{ r.d1_sign }}</td>
+                                <td><span class="badge badge-soft-indigo">{{ r.d9_sign }} ({{ r.d9_sign_num }})</span></td>
+                                <td>House {{ r.d9_house }}</td>
+                                <td>{{ r.d9_lord }}</td>
+                                <td>
+                                    {% if r.vargottama %}
+                                        <span class="badge badge-soft-emerald">Vargottama</span>
+                                    {% else %}
+                                        <span class="text-muted small">Normal</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6. 12 Houses Details (Bhav Table) -->
+<div class="pro-card mb-4">
+    <div class="pro-card-header">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-houses me-1 text-primary"></i> 12 Houses Details (Bhav, Rashi &amp; House Lord)</h6>
+            <small class="text-muted">Complete Bhav-wise distribution with Rashi Swami and occupying planets</small>
+        </div>
+    </div>
+    <div class="pro-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>House (Bhav)</th>
+                        <th>Signification</th>
+                        <th>Rashi (Sign)</th>
+                        <th>House Lord</th>
+                        <th>Planets Placed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hd in houses_12_list %}
+                    <tr>
+                        <td class="fw-bold">House {{ hd.house_num }}</td>
+                        <td class="small text-muted">{{ hd.signification }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ hd.sign_name }} ({{ hd.sign_num }})</span></td>
+                        <td class="fw-semibold">{{ hd.lord }}</td>
+                        <td>
+                            {% if hd.occupants %}
+                                {% for occ in hd.occupants %}
+                                    <span class="badge badge-soft-indigo me-1">{{ occ }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted small">Empty</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 7. Planetary Aspects (Vedic Drishti & Angular Relationships) -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-eye me-1 text-warning"></i> Vedic Graha Drishti (House Aspects)</h6>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-modern mb-0">
+                        <thead>
+                            <tr><th>Planet</th><th>From</th><th>Drishti</th><th>Aspected Houses (Planets)</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for d in vedic_drishti %}
+                            <tr>
+                                <td class="fw-bold">{{ d.planet }}</td>
+                                <td>H{{ d.from_house }}</td>
+                                <td><span class="badge badge-soft-amber">{{ d.aspect_offsets }}</span></td>
+                                <td class="small">{{ d.targets }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-diagram-2 me-1 text-primary"></i> Angular Planetary Aspects (Orbs)</h6>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive" style="max-height: 360px;">
+                    <table class="table table-sm table-modern mb-0">
+                        <thead>
+                            <tr><th>Planet 1</th><th>Relationship</th><th>Planet 2</th><th>Orb</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for a in aspects %}
+                            <tr>
+                                <td class="fw-semibold">{{ a.planet_1 }}</td>
+                                <td><span class="badge badge-soft-indigo">{{ a.aspect_type }}</span></td>
+                                <td class="fw-semibold">{{ a.planet_2 }}</td>
+                                <td>{{ a.orb_degree|floatformat:2 }}°</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No tight angular aspects within orb.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 8. Vimshottari Mahadasha & Antardasha -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-hourglass-split me-1 text-warning"></i> Vimshottari Mahadasha Cycle</h6>
+                <span class="small text-muted">From {{ moon_nak.nakshatra }}</span>
+            </div>
+            <div class="pro-card-body p-0">
+                <table class="table table-sm table-modern mb-0">
+                    <thead><tr><th>Mahadasha Lord</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for m in maha_summary %}
+                        <tr class="{% if m.is_current %}table-warning{% endif %}">
+                            <td class="fw-bold">{{ m.lord }}</td>
+                            <td class="small">{{ m.start }}</td>
+                            <td class="small">{{ m.end }}</td>
+                            <td>
+                                {% if m.is_current %}
+                                    <span class="badge bg-warning text-dark">Active</span>
+                                {% else %}
+                                    <span class="text-muted small">Cycle</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-1 text-primary"></i> Antardasha Timeline (Current &amp; Upcoming)</h6>
+                {% if current_dasha %}
+                    <span class="badge badge-soft-emerald">Active: {{ current_dasha.maha_dasha_lord }} / {{ current_dasha.antar_dasha_lord }}</span>
+                {% endif %}
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive" style="max-height: 360px;">
+                    <table class="table table-sm table-modern mb-0">
+                        <thead>
+                            <tr><th>Mahadasha</th><th>Antardasha</th><th>Start Date</th><th>End Date</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for d in dashas %}
+                            <tr class="{% if current_dasha and d.dasha_id == current_dasha.dasha_id %}table-warning{% endif %}">
+                                <td class="fw-semibold">{{ d.maha_dasha_lord }}</td>
+                                <td>{{ d.antar_dasha_lord }}</td>
+                                <td>{{ d.start_date }}</td>
+                                <td>{{ d.end_date }}</td>
+                                <td>
+                                    {% if current_dasha and d.dasha_id == current_dasha.dasha_id %}
+                                        <span class="badge bg-warning text-dark">Active Now</span>
+                                    {% else %}
+                                        <span class="text-muted small">Upcoming</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 9. Bottom Download CTA -->
+<div class="pro-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="small text-muted">
+        <strong>Complete Janam Kundali Export:</strong> Download your D1, D9, 12 Houses, Nakshatra &amp; Vimshottari Dasha report as a formatted PDF.
+    </div>
+    <a href="{% url 'download_chart_pdf' %}" class="btn btn-primary fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+        <i class="bi bi-file-earmark-pdf me-1"></i> Download Kundali PDF
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if chart %}
+<script>
+const wheelPlanets = {{ wheel_planets_json|safe }};
+const svg = document.getElementById('zodiacWheelSvg');
+const cx = 200, cy = 200, rOuter = 175, rMid = 135, rInner = 82;
+const signs = ['Ari','Tau','Gem','Can','Leo','Vir','Lib','Sco','Sag','Cap','Aqu','Pis'];
+const ns = 'http://www.w3.org/2000/svg';
+
+function el(tag, attrs, text) {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+svg.appendChild(el('circle', {cx, cy, r: rOuter, fill: '#fffdf7', stroke: '#9a3412', 'stroke-width': 2}));
+svg.appendChild(el('circle', {cx, cy, r: rMid, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5}));
+svg.appendChild(el('circle', {cx, cy, r: rInner, fill: '#eef2ff', stroke: '#6366f1', 'stroke-width': 1.5}));
+svg.appendChild(el('text', {x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#1e1b4b'}, 'Sidereal'));
+
+for (let i = 0; i < 12; i++) {
+    const angle = (i * 30 - 90) * Math.PI / 180;
+    const x1 = cx + rInner * Math.cos(angle), y1 = cy + rInner * Math.sin(angle);
+    const x2 = cx + rOuter * Math.cos(angle), y2 = cy + rOuter * Math.sin(angle);
+    svg.appendChild(el('line', {x1, y1, x2, y2, stroke: '#cbd5e1', 'stroke-width': 1}));
+
+    const midA = ((i * 30 + 15) - 90) * Math.PI / 180;
+    const tx = cx + ((rOuter + rMid) / 2) * Math.cos(midA);
+    const ty = cy + ((rOuter + rMid) / 2) * Math.sin(midA) + 4;
+    svg.appendChild(el('text', {x: tx, y: ty, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#475569'}, signs[i]));
+}
+
+wheelPlanets.forEach((p, idx) => {
+    const ang = (p.lon - 90) * Math.PI / 180;
+    const rad = rMid - 18 - (idx % 3) * 14;
+    const px = cx + rad * Math.cos(ang);
+    const py = cy + rad * Math.sin(ang);
+    svg.appendChild(el('circle', {cx: px, cy: py, r: 9.5, fill: p.name === 'Ascendant' ? '#d97706' : (p.retrograde ? '#be123c' : '#4f46e5')}));
+    svg.appendChild(el('text', {x: px, y: py + 3, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, fill: '#ffffff'}, p.short));
+});
+</script>
+{% endif %}
+{% endblock %}

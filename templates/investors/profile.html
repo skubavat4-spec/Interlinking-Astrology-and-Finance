@@ -1,0 +1,92 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}02. My Profile | AstroFinance{% endblock %}
+{% block page_title %}02. My Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="pro-card h-100">
+            <div class="pro-card-body text-center py-4">
+                <div class="brand-mark mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.6rem;">
+                    {{ request.user.username|slice:":1"|upper }}
+                </div>
+                <h5 class="fw-bold mb-1">{{ request.user.username }}</h5>
+                <div class="text-muted small mb-3">{{ request.user.email }}</div>
+                <span class="badge badge-soft-indigo px-3 py-2 rounded-pill mb-3">
+                    Participant: {{ investor.participant_code }}
+                </span>
+
+                <div class="border-top pt-3 text-start small">
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted">Age</span>
+                        <span class="fw-semibold">{% if age_display %}{{ age_display }} yrs{% else %}Set Birth Details{% endif %}</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted">Registration Date</span>
+                        <span class="fw-semibold">{{ investor.created_at|date:"d M Y" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted">Account Status</span>
+                        <span class="badge {% if investor.status == 'active' %}badge-soft-emerald{% elif investor.status == 'withdrawn' %}badge-soft-rose{% else %}badge-soft-amber{% endif %}">
+                            {{ investor.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0">Personal &amp; Demographic Information</h6>
+                    <small class="text-muted">Used to segment cohort performance and behavioral research metrics</small>
+                </div>
+            </div>
+            <div class="pro-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Participant Code</label>
+                            <input type="text" class="form-control bg-light" value="{{ investor.participant_code }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.gender.id_for_label }}">Gender</label>
+                            {{ form.gender }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.education_level.id_for_label }}">Education Level</label>
+                            {{ form.education_level }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.income_group.id_for_label }}">Income Group</label>
+                            {{ form.income_group }}
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                            <i class="bi bi-check2-circle me-1"></i> Save Changes
+                        </button>
+                        <a href="{% url 'birth_details' %}" class="btn btn-outline-secondary">Next: Birth Details &rarr;</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

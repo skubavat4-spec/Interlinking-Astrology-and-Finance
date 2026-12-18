@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Investor Dashboard | AstroFinance{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar-shell" id="sidebarShell">
+        <div class="sidebar-brand d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <span class="brand-mark"><i class="bi bi-compass"></i></span>
+                <div>
+                    <div class="fw-bold text-white lh-sm" style="font-size: 0.95rem;">AstroFinance</div>
+                    <div style="font-size: 0.7rem; color: #94a3b8;">Research Portal v1.0</div>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline-light d-lg-none" onclick="toggleSidebar()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            {% if request.user.investor_id %}
+            <div class="nav-section-label">Investor Dashboard (10 Modules)</div>
+
+            <a href="{% url 'investor_home' %}" class="sidebar-link {% if active_section == 'home' %}active{% endif %}">
+                <span class="nav-num">01</span>
+                <span>Dashboard Home</span>
+            </a>
+
+            <a href="{% url 'investor_profile' %}" class="sidebar-link {% if active_section == 'profile' %}active{% endif %}">
+                <span class="nav-num">02</span>
+                <span>My Profile</span>
+                {% if nav_status.profile %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
+            </a>
+
+            <a href="{% url 'birth_details' %}" class="sidebar-link {% if active_section == 'birth_details' %}active{% endif %}">
+                <span class="nav-num">03</span>
+                <span>Birth Details</span>
+                {% if nav_status.birth %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
+            </a>
+
+            <a href="{% url 'my_birth_chart' %}" class="sidebar-link {% if active_section == 'birth_chart' %}active{% endif %}">
+                <span class="nav-num">04</span>
+                <span>My Birth Chart</span>
+                {% if nav_status.chart %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
+            </a>
+
+            <a href="{% url 'investment_questionnaire' %}" class="sidebar-link {% if active_section == 'investment_q' %}active{% endif %}">
+                <span class="nav-num">05</span>
+                <span>Investment Questionnaire</span>
+                {% if nav_status.investment_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
+            </a>
+
+            <a href="{% url 'behavioral_finance' %}" class="sidebar-link {% if active_section == 'behavioral' %}active{% endif %}">
+                <span class="nav-num">06</span>
+                <span>Behavioral Finance</span>
+                {% if nav_status.behavioral_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
+            </a>
+
+            <a href="{% url 'investment_performance' %}" class="sidebar-link {% if active_section == 'performance' %}active{% endif %}">
+                <span class="nav-num">07</span>
+                <span>Investment Performance</span>
+                {% if nav_status.performance %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
+            </a>
+
+            <a href="{% url 'my_research_results' %}" class="sidebar-link {% if active_section == 'research_results' %}active{% endif %}">
+                <span class="nav-num">08</span>
+                <span>My Research Results</span>
+            </a>
+
+            <a href="{% url 'reports_center' %}" class="sidebar-link {% if active_section == 'reports' %}active{% endif %}">
+                <span class="nav-num">09</span>
+                <span>Reports</span>
+            </a>
+
+            <a href="{% url 'settings_consent' %}" class="sidebar-link {% if active_section == 'settings' %}active{% endif %}">
+                <span class="nav-num">10</span>
+                <span>Settings &amp; Consent</span>
+            </a>
+            {% endif %}
+
+            {% if request.user.role == 'admin' %}
+            <div class="nav-section-label mt-2">Researcher Admin</div>
+            <a href="{% url 'research_overview' %}" class="sidebar-link {% if active_section == 'research_admin' %}active{% endif %}">
+                <span class="nav-num">DB</span>
+                <span>19-Table Overview</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="p-3 border-top border-secondary border-opacity-25">
+            {% if nav_investor %}
+            <div class="d-flex justify-content-between small mb-1">
+                <span class="text-white-50">Completion</span>
+                <span class="fw-bold text-warning">{{ nav_completion_pct }}%</span>
+            </div>
+            <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.12);">
+                <div class="progress-bar bg-warning" style="width: {{ nav_completion_pct }}%;"></div>
+            </div>
+            {% endif %}
+            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm w-100">
+                <i class="bi bi-box-arrow-left me-1"></i> Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-workspace">
+        <header class="topbar-shell d-flex align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div>
+                    <h6 class="fw-bold mb-0">{% block page_title %}Investor Dashboard{% endblock %}</h6>
+                    <small class="text-muted d-none d-sm-inline">Interlinking Astrology &amp; Finance: Predictive Power of Birth Charts in Market Behavior</small>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                {% if nav_investor %}
+                <span class="badge badge-soft-indigo px-3 py-2 rounded-pill">
+                    <i class="bi bi-fingerprint me-1"></i>{{ nav_investor.participant_code }}
+                </span>
+                {% endif %}
+                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+                    <i class="bi bi-person-circle me-1 text-primary"></i>{{ request.user.username }}
+                </span>
+            </div>
+        </header>
+
+        <main class="content-shell">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show shadow-sm border-0 rounded-3" role="alert">
+                        {{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebarShell').classList.toggle('open');
+        }
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-pw-toggle]');
+            if (!btn) return;
+            const input = document.getElementById(btn.getAttribute('data-pw-toggle'));
+            if (!input) return;
+            const icon = btn.querySelector('i');
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            if (icon) {
+                icon.classList.toggle('bi-eye', !isHidden);
+                icon.classList.toggle('bi-eye-slash', isHidden);
+            }
+            btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

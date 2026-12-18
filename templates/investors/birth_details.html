@@ -1,0 +1,200 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}03. Birth Details | AstroFinance{% endblock %}
+{% block page_title %}03. Birth Details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-geo-alt me-1 text-primary"></i> Natal Birth Coordinates &amp; Time</h6>
+                    <small class="text-muted">Type any city, town, or village worldwide — coordinates &amp; timezone resolve automatically</small>
+                </div>
+                <span class="badge badge-soft-amber">Sidereal Lahiri System</span>
+            </div>
+            <div class="pro-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.birth_date.id_for_label }}">Date of Birth</label>
+                            {{ form.birth_date }}
+                            {% if form.birth_date.errors %}<div class="text-danger small mt-1">{{ form.birth_date.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.birth_time.id_for_label }}">Time of Birth (24h)</label>
+                            {{ form.birth_time }}
+                            {% if form.birth_time.errors %}<div class="text-danger small mt-1">{{ form.birth_time.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-12 position-relative">
+                            <label class="form-label small fw-semibold" for="{{ form.birth_place.id_for_label }}">
+                                Place of Birth <span class="text-muted fw-normal">(Any city/town — auto-resolves Latitude &amp; Longitude)</span>
+                            </label>
+                            <div class="input-group">
+                                {{ form.birth_place }}
+                                <button type="button" id="lookupPlaceBtn" class="btn btn-outline-primary fw-semibold">
+                                    <i class="bi bi-search me-1"></i> Find Coordinates
+                                </button>
+                            </div>
+                            <div id="placeSuggestions" class="list-group position-absolute w-100 shadow-sm mt-1 d-none" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                            <div id="geoStatus" class="form-text">Start typing any place name (e.g., Rajkot, Morbi, Jaipur, London) or leave coordinates blank for automatic lookup on save.</div>
+                            {% if form.birth_place.errors %}<div class="text-danger small mt-1">{{ form.birth_place.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" for="{{ form.latitude.id_for_label }}">Latitude (°)</label>
+                            {{ form.latitude }}
+                            {% if form.latitude.errors %}<div class="text-danger small mt-1">{{ form.latitude.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" for="{{ form.longitude.id_for_label }}">Longitude (°)</label>
+                            {{ form.longitude }}
+                            {% if form.longitude.errors %}<div class="text-danger small mt-1">{{ form.longitude.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" for="{{ form.timezone.id_for_label }}">Timezone (IANA)</label>
+                            {{ form.timezone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form.birth_time_accuracy.id_for_label }}">Birth Time Accuracy</label>
+                            {{ form.birth_time_accuracy }}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        <button type="submit" name="action" value="save" class="btn btn-outline-primary fw-semibold">
+                            <i class="bi bi-save me-1"></i> Save Details
+                        </button>
+                        <button type="submit" name="action" value="generate" class="btn btn-primary px-4 fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                            <i class="bi bi-stars me-1"></i> Save &amp; Generate Birth Chart
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0">Astrological Conventions</h6>
+            </div>
+            <div class="pro-card-body small text-muted">
+                <p>To keep research cross-participant comparisons consistent, all birth charts use a fixed scientific standard:</p>
+                <ul class="ps-3 mb-3">
+                    <li class="mb-2"><strong>Astrology System:</strong> Vedic Jyotish</li>
+                    <li class="mb-2"><strong>Zodiac Type:</strong> Sidereal (Nirayana)</li>
+                    <li class="mb-2"><strong>Ayanamsa:</strong> Lahiri (Chitrapaksha)</li>
+                    <li class="mb-2"><strong>House System:</strong> Whole Sign (Rashi)</li>
+                    <li><strong>Dasha System:</strong> Vimshottari (120-yr)</li>
+                </ul>
+                {% if birth_detail %}
+                <div class="p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25 text-dark">
+                    <div class="fw-bold text-success mb-1"><i class="bi bi-check-circle-fill me-1"></i> Current Saved Record</div>
+                    <div>{{ birth_detail.birth_place }}</div>
+                    <div>{{ birth_detail.birth_date }} at {{ birth_detail.birth_time }}</div>
+                    <div class="text-muted">{{ birth_detail.latitude|floatformat:4 }}, {{ birth_detail.longitude|floatformat:4 }} ({{ birth_detail.timezone }})</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const localCities = {{ city_presets_json|safe }};
+const placeInput = document.getElementById('id_birth_place');
+const latInput = document.getElementById('id_latitude');
+const lonInput = document.getElementById('id_longitude');
+const tzInput = document.getElementById('id_timezone');
+const suggBox = document.getElementById('placeSuggestions');
+const geoStatus = document.getElementById('geoStatus');
+const lookupBtn = document.getElementById('lookupPlaceBtn');
+
+let debounceTimer = null;
+
+function applyPlace(item) {
+    placeInput.value = item.name;
+    latInput.value = Number(item.lat).toFixed(6);
+    lonInput.value = Number(item.lon).toFixed(6);
+    tzInput.value = item.tz || 'Asia/Kolkata';
+    suggBox.classList.add('d-none');
+    geoStatus.innerHTML = `<span class="text-success fw-semibold"><i class="bi bi-check-circle me-1"></i>Coordinates resolved for ${item.name} (${latInput.value}, ${lonInput.value})</span>`;
+}
+
+function renderSuggestions(items) {
+    if (!items || !items.length) {
+        suggBox.classList.add('d-none');
+        return;
+    }
+    suggBox.innerHTML = '';
+    items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center small';
+        btn.innerHTML = `<span><i class="bi bi-geo-alt text-primary me-1"></i><strong>${item.name}</strong></span><span class="text-muted">${Number(item.lat).toFixed(2)}, ${Number(item.lon).toFixed(2)}</span>`;
+        btn.addEventListener('click', () => applyPlace(item));
+        suggBox.appendChild(btn);
+    });
+    suggBox.classList.remove('d-none');
+}
+
+async function fetchPlaces(query, autoPickFirst = false) {
+    const q = query.trim();
+    if (q.length < 2) {
+        suggBox.classList.add('d-none');
+        return;
+    }
+    const localMatches = localCities.filter(c => c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 6);
+    if (localMatches.length > 0 && !autoPickFirst) {
+        renderSuggestions(localMatches);
+    }
+    if (autoPickFirst && localMatches.length > 0) {
+        applyPlace(localMatches[0]);
+        return;
+    }
+    try {
+        geoStatus.textContent = 'Searching worldwide locations...';
+        const resp = await fetch(`{% url 'geocode_search' %}?q=${encodeURIComponent(q)}`);
+        const data = await resp.json();
+        if (data.results && data.results.length > 0) {
+            if (autoPickFirst) {
+                applyPlace(data.results[0]);
+            } else {
+                renderSuggestions(data.results);
+                geoStatus.textContent = 'Click a matching place from the list to fill coordinates.';
+            }
+        } else if (autoPickFirst) {
+            geoStatus.innerHTML = '<span class="text-danger">Location not found automatically. Try adding state/country (e.g. "Rajkot, India") or enter Latitude/Longitude manually.</span>';
+        }
+    } catch (err) {
+        if (localMatches.length > 0) renderSuggestions(localMatches);
+    }
+}
+
+placeInput.addEventListener('input', function () {
+    // Clear stale near-zero coordinates when user edits birth place
+    if (Math.abs(parseFloat(latInput.value) || 0) < 0.01 && Math.abs(parseFloat(lonInput.value) || 0) < 0.01) {
+        latInput.value = '';
+        lonInput.value = '';
+    }
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => fetchPlaces(this.value, false), 260);
+});
+
+lookupBtn.addEventListener('click', () => fetchPlaces(placeInput.value, true));
+
+document.addEventListener('click', function (e) {
+    if (!e.target.closest('#placeSuggestions') && e.target !== placeInput) {
+        suggBox.classList.add('d-none');
+    }
+});
+</script>
+{% endblock %}

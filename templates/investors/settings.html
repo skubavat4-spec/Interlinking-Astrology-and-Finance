@@ -1,0 +1,115 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}10. Settings & Consent | AstroFinance{% endblock %}
+{% block page_title %}10. Settings &amp; Consent{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Research Consent Management -->
+    <div class="col-lg-6">
+        <div class="pro-card mb-4">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-shield-check me-1 text-primary"></i> Research Consent Status</h6>
+                {% if latest_consent and latest_consent.consent_given %}
+                    <span class="badge badge-soft-emerald">Granted</span>
+                {% else %}
+                    <span class="badge badge-soft-rose">Withdrawn / Pending</span>
+                {% endif %}
+            </div>
+            <div class="pro-card-body small">
+                <p class="text-muted">
+                    Participation in the <strong>Interlinking Astrology and Finance</strong> research study is voluntary. You may grant or withdraw consent for your anonymized data at any time.
+                </p>
+                {% if latest_consent %}
+                <div class="p-3 rounded-3 bg-light border mb-3">
+                    <div><strong>Version:</strong> {{ latest_consent.consent_version }}</div>
+                    <div><strong>Scope:</strong> {{ latest_consent.data_use_scope }}</div>
+                    {% if latest_consent.consent_date %}<div><strong>Consent Date:</strong> {{ latest_consent.consent_date }}</div>{% endif %}
+                    {% if latest_consent.withdrawal_date %}<div><strong>Withdrawal Date:</strong> {{ latest_consent.withdrawal_date }}</div>{% endif %}
+                </div>
+                {% endif %}
+
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    {% if latest_consent and latest_consent.consent_given %}
+                        <button type="submit" name="action" value="withdraw_consent" class="btn btn-outline-danger btn-sm fw-semibold">
+                            <i class="bi bi-x-circle me-1"></i> Withdraw Research Consent
+                        </button>
+                    {% else %}
+                        <button type="submit" name="action" value="grant_consent" class="btn btn-success btn-sm fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i> Grant Research Consent
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0">Consent Audit Log</h6>
+            </div>
+            <div class="pro-card-body p-0">
+                <table class="table table-sm table-modern mb-0">
+                    <thead><tr><th>Version</th><th>State</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for c in consent_history %}
+                        <tr>
+                            <td>{{ c.consent_version }}</td>
+                            <td>
+                                {% if c.consent_given %}<span class="badge badge-soft-emerald">Granted</span>
+                                {% else %}<span class="badge badge-soft-rose">Withdrawn</span>{% endif %}
+                            </td>
+                            <td class="small">{{ c.withdrawal_date|default:c.consent_date }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Email & Password -->
+    <div class="col-lg-6">
+        <div class="pro-card mb-4">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-envelope me-1 text-primary"></i> Update Email Address</h6>
+            </div>
+            <div class="pro-card-body">
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_email">
+                    <input type="email" name="email" class="form-control" value="{{ request.user.email }}" required>
+                    <button type="submit" class="btn btn-primary fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">Update</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-key me-1 text-warning"></i> Change Password</h6>
+            </div>
+            <div class="pro-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="change_password">
+                    {% if pw_form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">{{ pw_form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in pw_form %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="id_pw_{{ field.name }}">{{ field.label }}</label>
+                        <div class="input-group">
+                            <input type="password" name="{{ field.name }}" id="id_pw_{{ field.name }}" class="form-control" required>
+                            <button class="btn btn-outline-secondary" type="button" data-pw-toggle="id_pw_{{ field.name }}" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-outline-dark fw-semibold">Update Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

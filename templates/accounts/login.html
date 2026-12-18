@@ -1,0 +1,198 @@
+{% extends 'base_auth.html' %}
+{% block title %}Sign In | Interlinking Astrology & Finance{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center g-4 g-xl-5">
+    <!-- Left Hero Panel -->
+    <div class="col-lg-6 text-white">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3"
+             style="background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.38); color: #6ee7b7; font-size: 0.82rem;">
+            <i class="bi bi-shield-lock-fill"></i> AstroFinance Investor Research Portal
+        </div>
+
+        <h1 class="display-5 fw-bold mb-3 lh-sm">
+            Interlinking <span style="color: #fbbf24;">Astrology</span> &amp; Finance
+        </h1>
+        <p class="text-white-50 fs-6 mb-4" style="max-width: 540px;">
+            Sign in to your investor account or switch to <strong class="text-white">New Registration</strong> to create your participant profile with a Vedic Sidereal Birth Chart, Behavioral Radar &amp; Portfolio Analytics.
+        </p>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <div class="auth-feature-card h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge rounded-3 p-2" style="background: rgba(245, 158, 11, 0.18); color: #fbbf24;">
+                            <i class="bi bi-moon-stars-fill fs-6"></i>
+                        </span>
+                        <span class="fw-semibold text-white">Vedic Sidereal Kundali</span>
+                    </div>
+                    <small class="text-white-50 d-block">Lahiri Ayanamsa birth charts, D9 Navamsa, planetary aspects &amp; Vimshottari Dasha.</small>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="auth-feature-card h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge rounded-3 p-2" style="background: rgba(56, 189, 248, 0.18); color: #38bdf8;">
+                            <i class="bi bi-graph-up-arrow fs-6"></i>
+                        </span>
+                        <span class="fw-semibold text-white">Behavioral &amp; ML Analytics</span>
+                    </div>
+                    <small class="text-white-50 d-block">5-factor behavioral radar, portfolio ROI metrics, market technicals &amp; PDF exports.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-none d-lg-flex flex-wrap align-items-center gap-3 text-white-50 small pt-1">
+            <span><i class="bi bi-check-circle-fill text-success me-1"></i>10-Module Investor Dashboard</span>
+            <span><i class="bi bi-check-circle-fill text-success me-1"></i>Anonymized Participant ID</span>
+            <span><i class="bi bi-check-circle-fill text-success me-1"></i>Encrypted Session</span>
+        </div>
+    </div>
+
+    <!-- Right Auth Card -->
+    <div class="col-md-9 col-lg-5">
+        <div class="auth-card">
+            <div class="auth-card-accent"></div>
+            <div class="p-4 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="brand-mark"><i class="bi bi-compass"></i></span>
+                        <div>
+                            <h4 class="fw-bold mb-0 text-dark">Investor Portal</h4>
+                            <small class="text-muted">Sign in to open your dashboard</small>
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill text-bg-light border text-secondary fw-semibold">v1.0</span>
+                </div>
+
+                <div class="auth-tabs" role="tablist">
+                    <a href="{% url 'login' %}" class="auth-tab active" aria-current="page">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </a>
+                    <a href="{% url 'register' %}" class="auth-tab">
+                        <i class="bi bi-person-plus me-1"></i> New Registration
+                    </a>
+                </div>
+
+                {% if messages %}
+                    {% for msg in messages %}
+                        <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show py-2 px-3 small d-flex align-items-start gap-2 rounded-3" role="alert">
+                            <i class="bi {% if 'success' in msg.tags %}bi-check-circle-fill{% elif 'danger' in msg.tags or 'error' in msg.tags %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} mt-1"></i>
+                            <div class="flex-grow-1">{{ msg }}</div>
+                            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close" style="padding: 0.65rem;"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" autocomplete="on" data-enter-nav="true" novalidate>
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 px-3 small rounded-3 d-flex align-items-start gap-2">
+                            <i class="bi bi-exclamation-octagon-fill mt-1"></i>
+                            <div>
+                                {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-dark" for="{{ form.username.id_for_label }}">
+                            Username or Email <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group auth-input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text"
+                                   name="{{ form.username.html_name }}"
+                                   id="{{ form.username.id_for_label }}"
+                                   value="{{ form.username.value|default_if_none:'' }}"
+                                   maxlength="100"
+                                   class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                                   placeholder="Enter your username or email"
+                                   autocomplete="username"
+                                   required>
+                        </div>
+                        {% if form.username.errors %}
+                            <div class="invalid-feedback d-block small mt-1">
+                                {% for err in form.username.errors %}{{ err }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-dark" for="{{ form.password.id_for_label }}">
+                            Password <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group auth-input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password"
+                                   name="{{ form.password.html_name }}"
+                                   id="{{ form.password.id_for_label }}"
+                                   class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   required>
+                            <button class="btn btn-outline-secondary" type="button"
+                                    data-pw-toggle="{{ form.password.id_for_label }}"
+                                    aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password.errors %}
+                            <div class="invalid-feedback d-block small mt-1">
+                                {% for err in form.password.errors %}{{ err }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary auth-btn-primary w-100 py-2 fw-semibold rounded-3 mt-1">
+                        Sign In &amp; Open Dashboard <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+
+                    <div class="text-center text-muted mt-2" style="font-size: 0.74rem;">
+                        <i class="bi bi-keyboard me-1"></i>Press <kbd class="bg-light text-dark border px-1">Enter</kbd> to move to password &amp; sign in
+                    </div>
+                </form>
+
+                {% if has_demo_accounts %}
+                <div class="mt-3 pt-3 border-top">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="text-muted fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">
+                            Quick Demo Access
+                        </span>
+                        <span class="text-muted" style="font-size: 0.72rem;">1-Click Preview</span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <form method="post" action="{% url 'demo_login' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="demo_role" value="user">
+                                <button type="submit" class="btn btn-outline-primary btn-sm w-100 rounded-3 fw-semibold">
+                                    <i class="bi bi-person-badge me-1"></i>Demo Investor
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-6">
+                            <form method="post" action="{% url 'demo_login' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="demo_role" value="admin">
+                                <button type="submit" class="btn btn-outline-dark btn-sm w-100 rounded-3 fw-semibold">
+                                    <i class="bi bi-database-gear me-1"></i>Research Admin
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="text-center mt-3 pt-2 border-top small text-muted">
+                    New participant? <a href="{% url 'register' %}" class="fw-semibold text-decoration-none" style="color: #4f46e5;">Create New Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

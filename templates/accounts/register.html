@@ -1,0 +1,310 @@
+{% extends 'base_auth.html' %}
+{% block title %}Register | Interlinking Astrology & Finance{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center g-4 g-xl-5">
+    <!-- Left Onboarding Guide -->
+    <div class="col-lg-6 text-white">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3"
+             style="background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.38); color: #fcd34d; font-size: 0.82rem;">
+            <i class="bi bi-stars"></i> AstroFinance Investor Research Portal
+        </div>
+
+        <h1 class="display-5 fw-bold mb-3 lh-sm">
+            Create Your <span style="color: #fbbf24;">Research</span> Account
+        </h1>
+        <p class="text-white-50 fs-6 mb-4" style="max-width: 540px;">
+            Register once to receive your anonymized Participant Code, then sign in cleanly to unlock your complete 10-module Vedic Astrology &amp; Behavioral Finance Dashboard.
+        </p>
+
+        <div class="d-flex flex-column gap-3">
+            <div class="auth-step-card is-highlighted d-flex align-items-center gap-3">
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold">Step 1</span>
+                <div class="small">
+                    <div class="fw-semibold text-white">Register Participant Profile</div>
+                    <div class="text-white-50">Fill username, email, strong password &amp; confirm academic consent</div>
+                </div>
+            </div>
+
+            <div class="auth-step-card d-flex align-items-center gap-3">
+                <span class="badge bg-light text-dark rounded-pill px-3 py-2 fw-bold">Step 2</span>
+                <div class="small">
+                    <div class="fw-semibold text-white">Sign In &amp; Open Dashboard</div>
+                    <div class="text-white-50">Sign in with your credentials to enter birth details, Kundali &amp; portfolio metrics</div>
+                </div>
+            </div>
+
+            <div class="auth-step-card d-flex align-items-center gap-3">
+                <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: rgba(99, 102, 241, 0.35); color: #c7d2fe;">Step 3</span>
+                <div class="small">
+                    <div class="fw-semibold text-white">Explore Insights &amp; PDF Reports</div>
+                    <div class="text-white-50">View personalized planetary dashas, behavioral radar &amp; ML predictions</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Registration Card -->
+    <div class="col-md-9 col-lg-5">
+        <div class="auth-card">
+            <div class="auth-card-accent"></div>
+            <div class="p-4 p-sm-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="brand-mark"><i class="bi bi-person-plus"></i></span>
+                        <div>
+                            <h4 class="fw-bold mb-0 text-dark">Investor Portal</h4>
+                            <small class="text-muted">Register a new participant account</small>
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill text-bg-light border text-secondary fw-semibold">Step 1/2</span>
+                </div>
+
+                <div class="auth-tabs" role="tablist">
+                    <a href="{% url 'login' %}" class="auth-tab">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </a>
+                    <a href="{% url 'register' %}" class="auth-tab active" aria-current="page">
+                        <i class="bi bi-person-plus me-1"></i> New Registration
+                    </a>
+                </div>
+
+                {% if messages %}
+                    {% for msg in messages %}
+                        <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show py-2 px-3 small d-flex align-items-start gap-2 rounded-3" role="alert">
+                            <i class="bi {% if 'success' in msg.tags %}bi-check-circle-fill{% elif 'danger' in msg.tags or 'error' in msg.tags %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} mt-1"></i>
+                            <div class="flex-grow-1">{{ msg }}</div>
+                            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close" style="padding: 0.65rem;"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" autocomplete="on" data-enter-nav="true" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 px-3 small rounded-3 d-flex align-items-start gap-2">
+                            <i class="bi bi-exclamation-octagon-fill mt-1"></i>
+                            <div>
+                                {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Username -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-dark" for="{{ form.username.id_for_label }}">
+                            Username <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group auth-input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text"
+                                   name="{{ form.username.html_name }}"
+                                   id="{{ form.username.id_for_label }}"
+                                   value="{{ form.username.value|default_if_none:'' }}"
+                                   maxlength="50"
+                                   class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                                   placeholder="Choose a unique username"
+                                   autocomplete="username"
+                                   required>
+                        </div>
+                        {% if form.username.errors %}
+                            <div class="invalid-feedback d-block small mt-1">
+                                {% for err in form.username.errors %}{{ err }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-dark" for="{{ form.email.id_for_label }}">
+                            Email Address <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group auth-input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email"
+                                   name="{{ form.email.html_name }}"
+                                   id="{{ form.email.id_for_label }}"
+                                   value="{{ form.email.value|default_if_none:'' }}"
+                                   maxlength="100"
+                                   class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                   placeholder="you@example.com"
+                                   autocomplete="email"
+                                   required>
+                        </div>
+                        {% if form.email.errors %}
+                            <div class="invalid-feedback d-block small mt-1">
+                                {% for err in form.email.errors %}{{ err }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label class="form-label small fw-semibold text-dark mb-1" for="{{ form.password.id_for_label }}">
+                                Password <span class="text-danger">*</span>
+                            </label>
+                            <span id="pwStrengthLabel" class="fw-semibold" style="font-size: 0.72rem;"></span>
+                        </div>
+                        <div class="input-group auth-input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password"
+                                   name="{{ form.password.html_name }}"
+                                   id="{{ form.password.id_for_label }}"
+                                   class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                                   placeholder="Minimum 8 characters"
+                                   autocomplete="new-password"
+                                   required>
+                            <button class="btn btn-outline-secondary" type="button"
+                                    data-pw-toggle="{{ form.password.id_for_label }}"
+                                    aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="progress mt-2" style="height: 4px; background: #e2e8f0;">
+                            <div id="pwStrengthBar" class="progress-bar" role="progressbar" style="width: 0%; transition: width 0.25s ease;"></div>
+                        </div>
+                        <div class="form-text" style="font-size: 0.74rem;">
+                            At least 8 characters (mix of letters, numbers &amp; symbols recommended).
+                        </div>
+                        {% if form.password.errors %}
+                            <div class="invalid-feedback d-block small mt-1">
+                                {% for err in form.password.errors %}{{ err }} {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label class="form-label small fw-semibold text-dark mb-1" for="{{ form.confirm_password.id_for_label }}">
+                                Confirm Password <span class="text-danger">*</span>
+                            </label>
+                            <span id="pwMatchLabel" class="fw-semibold" style="font-size: 0.72rem;"></span>
+                        </div>
+                        <div class="input-group auth-input-group">
+                            <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+                            <input type="password"
+                                   name="{{ form.confirm_password.html_name }}"
+                                   id="{{ form.confirm_password.id_for_label }}"
+                                   class="form-control {% if form.confirm_password.errors %}is-invalid{% endif %}"
+                                   placeholder="Re-enter your password"
+                                   autocomplete="new-password"
+                                   required>
+                            <button class="btn btn-outline-secondary" type="button"
+                                    data-pw-toggle="{{ form.confirm_password.id_for_label }}"
+                                    aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.confirm_password.errors %}
+                            <div class="invalid-feedback d-block small mt-1">
+                                {% for err in form.confirm_password.errors %}{{ err }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Consent -->
+                    <div class="consent-box mb-3 {% if form.consent_given.errors %}is-invalid{% endif %}">
+                        <div class="form-check mb-0">
+                            <input type="checkbox"
+                                   name="{{ form.consent_given.html_name }}"
+                                   id="{{ form.consent_given.id_for_label }}"
+                                   class="form-check-input {% if form.consent_given.errors %}is-invalid{% endif %}"
+                                   {% if form.consent_given.value %}checked{% endif %}
+                                   required>
+                            <label class="form-check-label small fw-medium text-dark" for="{{ form.consent_given.id_for_label }}">
+                                {{ form.consent_given.label }}
+                            </label>
+                        </div>
+                        {% if form.consent_given.errors %}
+                            <div class="invalid-feedback d-block small mt-1">
+                                {% for err in form.consent_given.errors %}{{ err }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary auth-btn-primary w-100 py-2 fw-semibold rounded-3">
+                        Register &amp; Go to Login <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+
+                    <div class="text-center text-muted mt-2" style="font-size: 0.74rem;">
+                        <i class="bi bi-keyboard me-1"></i>Press <kbd class="bg-light text-dark border px-1">Enter</kbd> to step down through each field
+                    </div>
+                </form>
+
+                <div class="text-center mt-3 pt-2 border-top small text-muted">
+                    Already registered? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color: #4f46e5;">Sign In Here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const pwInput = document.getElementById('{{ form.password.id_for_label }}');
+        const cpwInput = document.getElementById('{{ form.confirm_password.id_for_label }}');
+        const strengthBar = document.getElementById('pwStrengthBar');
+        const strengthLabel = document.getElementById('pwStrengthLabel');
+        const matchLabel = document.getElementById('pwMatchLabel');
+
+        function updateStrength() {
+            if (!pwInput || !strengthBar || !strengthLabel) return;
+            const val = pwInput.value || '';
+            if (!val) {
+                strengthBar.style.width = '0%';
+                strengthBar.className = 'progress-bar';
+                strengthLabel.textContent = '';
+                return;
+            }
+            let score = 0;
+            if (val.length >= 8) score += 1;
+            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score += 1;
+            if (/\d/.test(val)) score += 1;
+            if (/[^A-Za-z0-9]/.test(val) || val.length >= 12) score += 1;
+
+            const states = [
+                { pct: '25%', cls: 'bg-danger', text: 'Weak', color: '#dc3545' },
+                { pct: '50%', cls: 'bg-warning', text: 'Fair', color: '#d97706' },
+                { pct: '75%', cls: 'bg-info', text: 'Good', color: '#0284c7' },
+                { pct: '100%', cls: 'bg-success', text: 'Strong', color: '#16a34a' }
+            ];
+            const st = states[Math.max(0, Math.min(score - 1, 3))];
+            strengthBar.style.width = st.pct;
+            strengthBar.className = 'progress-bar ' + st.cls;
+            strengthLabel.textContent = st.text;
+            strengthLabel.style.color = st.color;
+        }
+
+        function updateMatch() {
+            if (!pwInput || !cpwInput || !matchLabel) return;
+            const p1 = pwInput.value || '';
+            const p2 = cpwInput.value || '';
+            if (!p2) {
+                matchLabel.textContent = '';
+                return;
+            }
+            if (p1 === p2) {
+                matchLabel.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Passwords match';
+                matchLabel.style.color = '#16a34a';
+            } else {
+                matchLabel.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i>Does not match';
+                matchLabel.style.color = '#dc3545';
+            }
+        }
+
+        if (pwInput) {
+            pwInput.addEventListener('input', function () {
+                updateStrength();
+                updateMatch();
+            });
+        }
+        if (cpwInput) {
+            cpwInput.addEventListener('input', updateMatch);
+        }
+    })();
+</script>
+{% endblock %}

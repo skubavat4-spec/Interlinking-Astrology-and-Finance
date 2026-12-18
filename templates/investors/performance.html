@@ -1,0 +1,224 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}07. Investment Performance | AstroFinance{% endblock %}
+{% block page_title %}07. Investment Performance{% endblock %}
+
+{% block content %}
+<!-- KPI Strip -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Average ROI</div>
+            <h4 class="fw-bold mt-1 mb-0 text-primary">{{ avg_roi }}%</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Cumulative P&amp;L</div>
+            <h4 class="fw-bold mt-1 mb-0 {% if total_pnl >= 0 %}text-success{% else %}text-danger{% endif %}">₹{{ total_pnl|floatformat:2 }}</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Avg Sharpe Ratio</div>
+            <h4 class="fw-bold mt-1 mb-0">{{ avg_sharpe }}</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Average Win Rate</div>
+            <h4 class="fw-bold mt-1 mb-0">{{ avg_win }}%</h4>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart me-1 text-primary"></i> Period ROI vs Portfolio Return (%)</h6>
+            </div>
+            <div class="pro-card-body">
+                {% if has_records %}
+                    <canvas id="roiBarChart" height="160"></canvas>
+                {% else %}
+                    <div class="text-center py-4 text-muted small">Add a performance period below to visualize ROI vs Portfolio Return.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-speedometer2 me-1 text-success"></i> Win Rate (%) &amp; Sharpe Ratio</h6>
+            </div>
+            <div class="pro-card-body">
+                {% if has_records %}
+                    <canvas id="winSharpeChart" height="160"></canvas>
+                {% else %}
+                    <div class="text-center py-4 text-muted small">Add a performance period below to visualize Win Rate &amp; Sharpe Ratio.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Add Performance Form -->
+    <div class="col-lg-5">
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0">Log Performance Period</h6>
+                    <small class="text-muted">Submit quarterly or monthly portfolio metrics</small>
+                </div>
+            </div>
+            <div class="pro-card-body">
+                <!-- Quick Capital -> ROI Helper -->
+                <div class="p-3 rounded-3 bg-light border mb-3 small">
+                    <div class="fw-semibold text-primary mb-2"><i class="bi bi-calculator me-1"></i> Quick ROI &amp; P&amp;L Helper</div>
+                    <div class="row g-2">
+                        <div class="col-5"><input type="number" id="initCap" class="form-control form-control-sm" placeholder="Invested ₹"></div>
+                        <div class="col-5"><input type="number" id="endVal" class="form-control form-control-sm" placeholder="Current ₹"></div>
+                        <div class="col-2"><button type="button" class="btn btn-sm btn-primary w-100" onclick="calcROI()">Calc</button></div>
+                    </div>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="row g-2">
+                        <div class="col-6"><label class="form-label small fw-semibold">Period Start</label>{{ form.period_start }}</div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Period End</label>{{ form.period_end }}
+                            {% if form.period_end.errors %}<div class="text-danger small">{{ form.period_end.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-6"><label class="form-label small fw-semibold">ROI (%)</label>{{ form.roi_pct }}</div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Profit / Loss Amount</label>{{ form.profit_loss_amount }}</div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Portfolio Return (%)</label>{{ form.portfolio_return_pct }}</div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Sharpe Ratio</label>{{ form.sharpe_ratio }}</div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Win Rate (%)</label>{{ form.win_rate_pct }}
+                            {% if form.win_rate_pct.errors %}<div class="text-danger small">{{ form.win_rate_pct.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Avg Holding (Days)</label>{{ form.avg_holding_period_days }}</div>
+                        <div class="col-12"><label class="form-label small fw-semibold">Data Source Type</label>{{ form.data_source_type }}</div>
+                    </div>
+                    <div class="alert alert-light border small mt-3 mb-3 py-2">
+                        <i class="bi bi-info-circle me-1 text-primary"></i>
+                        <strong>Methodology Note:</strong> Accurate Sharpe Ratio and Win Rate rely on period-level returns or verified trade logs.
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                        Submit Performance Record
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Ledger -->
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0">Submitted Performance Records</h6>
+                <a href="{% url 'download_performance_csv' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i> Export CSV</a>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-modern mb-0">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>ROI %</th>
+                                <th>P&amp;L</th>
+                                <th>Sharpe</th>
+                                <th>Win %</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in records %}
+                            <tr>
+                                <td class="text-nowrap small">{{ r.period_start }} &rarr; {{ r.period_end }}</td>
+                                <td class="fw-bold {% if r.roi_pct >= 0 %}text-success{% else %}text-danger{% endif %}">{{ r.roi_pct|floatformat:2 }}%</td>
+                                <td>{{ r.profit_loss_amount|floatformat:0 }}</td>
+                                <td>{{ r.sharpe_ratio|floatformat:2 }}</td>
+                                <td>{{ r.win_rate_pct|floatformat:1 }}%</td>
+                                <td>
+                                    {% if r.verified_status %}
+                                        <span class="badge badge-soft-emerald">Verified</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark border">{{ r.get_data_source_type_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not r.verified_status %}
+                                    <form method="post" action="{% url 'delete_performance' r.performance_id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Remove"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="7" class="text-center text-muted py-4">No performance periods recorded yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function calcROI() {
+    const cap = parseFloat(document.getElementById('initCap').value);
+    const end = parseFloat(document.getElementById('endVal').value);
+    if (!cap || isNaN(end)) return;
+    const pnl = end - cap;
+    const roi = (pnl / cap) * 100;
+    document.getElementById('id_profit_loss_amount').value = pnl.toFixed(2);
+    document.getElementById('id_roi_pct').value = roi.toFixed(2);
+    document.getElementById('id_portfolio_return_pct').value = roi.toFixed(2);
+}
+
+{% if has_records %}
+const pCharts = {{ perf_charts_json|safe }};
+new Chart(document.getElementById('roiBarChart'), {
+    type: 'bar',
+    data: {
+        labels: pCharts.labels,
+        datasets: [
+            { label: 'ROI (%)', data: pCharts.roi, backgroundColor: 'rgba(79,70,229,0.8)', borderRadius: 6 },
+            { label: 'Portfolio Return (%)', data: pCharts.portfolio_return, backgroundColor: 'rgba(245,158,11,0.75)', borderRadius: 6 }
+        ]
+    },
+    options: { responsive: true, scales: { x: { grid: { display: false } } } }
+});
+
+new Chart(document.getElementById('winSharpeChart'), {
+    type: 'line',
+    data: {
+        labels: pCharts.labels,
+        datasets: [
+            { label: 'Win Rate (%)', data: pCharts.win_rate, borderColor: '#059669', yAxisID: 'y', tension: 0.3 },
+            { label: 'Sharpe Ratio', data: pCharts.sharpe, borderColor: '#4f46e5', yAxisID: 'y1', tension: 0.3 }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { type: 'linear', position: 'left', title: { display: true, text: 'Win Rate %' } },
+            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Sharpe' } }
+        }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}
