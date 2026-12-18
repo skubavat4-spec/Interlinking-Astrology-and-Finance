@@ -4,6 +4,7 @@ from .models import (
     DashaPeriod,
     DataSource,
     Instrument,
+    InvestmentRecommendation,
     MarketPrice,
     ModelExperiment,
     ModelMetric,
@@ -29,5 +30,6 @@ for model in (
     ModelMetric,
     Prediction,
     StatisticalTest,
+    InvestmentRecommendation,
 ):
     admin.site.register(model)

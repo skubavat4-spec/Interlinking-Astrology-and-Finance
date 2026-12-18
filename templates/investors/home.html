@@ -1,4 +1,5 @@
 {% extends 'base_dashboard.html' %}
+{% load tz %}
 {% block title %}01. Dashboard Home | AstroFinance{% endblock %}
 {% block page_title %}01. Dashboard Home{% endblock %}
 
@@ -275,6 +276,63 @@
                     </table>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Saved Where to Invest & Stock Buy/Sell Timing -->
+<div class="pro-card mt-4">
+    <div class="pro-card-header flex-wrap">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-1 text-primary"></i> Where to Invest &amp; Exact Stock Buy/Sell Timing</h6>
+            <small class="text-muted">Saved in database &mdash; automatically restored whenever you log back in</small>
+        </div>
+        <a href="{% url 'stock_recommendations' %}" class="btn btn-sm btn-primary fw-semibold">
+            Manage / Customize Plan <i class="bi bi-arrow-right-short"></i>
+        </a>
+    </div>
+    <div class="pro-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>Where to Invest</th>
+                        <th>Stock</th>
+                        <th>Exact Buy Date &amp; Time</th>
+                        <th>Exact Sell Date &amp; Time</th>
+                        <th>Target / SL</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in stock_recs %}
+                    <tr>
+                        <td class="small">{{ rec.where_to_invest }}</td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ rec.stock_symbol }}</div>
+                            <small class="text-muted">{{ rec.stock_name }}</small>
+                        </td>
+                        <td class="text-nowrap fw-semibold text-success small">
+                            {% timezone "Asia/Kolkata" %}{{ rec.buy_datetime|date:"d M Y, h:i A" }} IST{% endtimezone %}
+                        </td>
+                        <td class="text-nowrap fw-semibold text-warning-emphasis small">
+                            {% timezone "Asia/Kolkata" %}{{ rec.sell_datetime|date:"d M Y, h:i A" }} IST{% endtimezone %}
+                        </td>
+                        <td class="small text-nowrap">
+                            <span class="text-success fw-semibold">{{ rec.target_price|floatformat:2 }}</span> /
+                            <span class="text-danger">{{ rec.stop_loss_price|floatformat:2 }}</span>
+                        </td>
+                        <td>
+                            <span class="badge {% if rec.status == 'invested' %}badge-soft-emerald{% elif rec.status == 'sold' %}badge-soft-amber{% else %}bg-light text-dark border{% endif %}">
+                                {{ rec.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">Open <a href="{% url 'stock_recommendations' %}">Stock &amp; Buy/Sell Timing</a> to generate your plan.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

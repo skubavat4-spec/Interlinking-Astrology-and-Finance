@@ -79,6 +79,11 @@
                 <span>My Research Results</span>
             </a>
 
+            <a href="{% url 'stock_recommendations' %}" class="sidebar-link {% if active_section == 'stock_recommendations' %}active{% endif %}">
+                <span class="nav-num">AI</span>
+                <span>Stock &amp; Buy/Sell Timing</span>
+            </a>
+
             <a href="{% url 'reports_center' %}" class="sidebar-link {% if active_section == 'reports' %}active{% endif %}">
                 <span class="nav-num">09</span>
                 <span>Reports</span>

@@ -371,3 +371,63 @@ class StatisticalTest(models.Model):
 
     def __str__(self):
         return f'{self.test_name} (p={self.p_value})'
+
+
+class InvestmentRecommendation(models.Model):
+    """Saved investor-specific stock pick, sector/where-to-invest, and exact buy/sell date & time."""
+
+    STATUS_CHOICES = [
+        ('planned', 'Planned'),
+        ('invested', 'Invested'),
+        ('sold', 'Sold'),
+    ]
+
+    recommendation_id = models.AutoField(primary_key=True)
+    investor = models.ForeignKey(
+        'investors.Investor',
+        on_delete=models.CASCADE,
+        db_column='investor_id',
+        related_name='recommendations',
+    )
+    instrument = models.ForeignKey(
+        Instrument,
+        on_delete=models.CASCADE,
+        db_column='instrument_id',
+        related_name='recommendations',
+    )
+    chart = models.ForeignKey(
+        NatalChart,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column='chart_id',
+        related_name='recommendations',
+    )
+    where_to_invest = models.CharField(max_length=150)
+    stock_symbol = models.CharField(max_length=30)
+    stock_name = models.CharField(max_length=150)
+    action_type = models.CharField(max_length=30, default='BUY')
+    allocation_pct = models.DecimalField(max_digits=5, decimal_places=2, default=25.00)
+    invest_amount = models.DecimalField(max_digits=14, decimal_places=2, default=25000.00)
+    entry_price_ref = models.DecimalField(max_digits=15, decimal_places=4)
+    target_price = models.DecimalField(max_digits=15, decimal_places=4)
+    stop_loss_price = models.DecimalField(max_digits=15, decimal_places=4)
+    expected_return_pct = models.DecimalField(max_digits=7, decimal_places=2)
+    buy_datetime = models.DateTimeField()
+    sell_datetime = models.DateTimeField()
+    horizon_label = models.CharField(max_length=50, default='Weekly / Swing')
+    timezone_label = models.CharField(max_length=60, default='Asia/Kolkata (IST)')
+    confidence_score = models.DecimalField(max_digits=5, decimal_places=2, default=72.00)
+    astro_timing_reason = models.TextField(blank=True, default='')
+    technical_reason = models.TextField(blank=True, default='')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='planned')
+    notes = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'investment_recommendations'
+        ordering = ['buy_datetime', '-confidence_score', '-recommendation_id']
+
+    def __str__(self):
+        return f'{self.investor.participant_code}: {self.stock_symbol} ({self.status})'

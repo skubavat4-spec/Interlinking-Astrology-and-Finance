@@ -1,0 +1,214 @@
+{% extends 'base_dashboard.html' %}
+{% load tz %}
+{% block title %}Where to Invest &amp; Stock Buy/Sell Timing | AstroFinance{% endblock %}
+{% block page_title %}Where to Invest &amp; Exact Stock Buy/Sell Timing{% endblock %}
+
+{% block content %}
+<div class="alert alert-warning border-0 shadow-sm d-flex align-items-center gap-2 rounded-3 mb-4">
+    <i class="bi bi-info-circle-fill fs-5"></i>
+    <div class="small">
+        <strong>Saved to Your Account Database:</strong> Your personalized stock picks, exact Buy &amp; Sell dates/times, and trade statuses (Planned / Invested / Sold) are permanently saved in your investor profile and remain visible whenever you sign back in.
+    </div>
+</div>
+
+<!-- Top Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Saved Recommendations</div>
+            <h3 class="fw-bold mt-1 mb-1">{{ recommendations|length }}</h3>
+            <small class="text-muted">Persisted in database for {{ request.user.username }}</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Planned Capital Allocation</div>
+            <h3 class="fw-bold mt-1 mb-1 text-primary">&#8377;{{ total_allocated|floatformat:0 }}</h3>
+            <small class="text-muted">Horizon: {{ default_horizon }}</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Astro Timing Alignment</div>
+            <h5 class="fw-bold mt-1 mb-1 text-success">
+                {% if current_dasha %}{{ current_dasha.maha_dasha_lord }} / {{ current_dasha.antar_dasha_lord }}{% else %}Sidereal Transit Active{% endif %}
+            </h5>
+            <small class="text-muted">
+                {% if survey and survey.risk_tolerance %}Risk Profile: {{ survey.risk_tolerance }}{% else %}Risk Profile: Medium (Default){% endif %}
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Customize & Generate Plan Form -->
+<div class="pro-card mb-4">
+    <div class="pro-card-header">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-sliders me-1 text-primary"></i> Customize &amp; Save Stock Timing Plan</h6>
+            <small class="text-muted">Generates fresh exact Buy &amp; Sell dates/times while keeping any picks marked Invested or Sold</small>
+        </div>
+    </div>
+    <div class="pro-card-body">
+        <form method="post" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="generate">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold" for="totalCapitalInput">Investment Budget (&#8377;)</label>
+                <input type="number" min="1000" step="500" class="form-control" id="totalCapitalInput" name="total_capital" value="{{ total_allocated|floatformat:0 }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold" for="horizonSelect">Holding Horizon</label>
+                <select class="form-select" id="horizonSelect" name="horizon">
+                    {% for h in horizons %}
+                        <option value="{{ h }}" {% if h == default_horizon %}selected{% endif %}>{{ h }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold" for="focusSymbolSelect">Stock / Segment Focus</label>
+                <select class="form-select" id="focusSymbolSelect" name="focus_symbol">
+                    <option value="">Top 4 Recommended Portfolio</option>
+                    {% for inst in instruments %}
+                        <option value="{{ inst.symbol }}">{{ inst.symbol }} — {{ inst.instrument_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                    <i class="bi bi-magic me-1"></i> Generate
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Detailed Recommendations Cards -->
+<div class="row g-4">
+    {% for rec in recommendations %}
+    <div class="col-12">
+        <div class="pro-card">
+            <div class="pro-card-header flex-wrap">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge bg-primary rounded-pill px-3 py-2">{{ rec.action_type }}</span>
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ rec.stock_symbol }} &mdash; {{ rec.stock_name }}</h5>
+                        <small class="text-muted"><i class="bi bi-layers me-1"></i>Where to Invest: <strong class="text-dark">{{ rec.where_to_invest }}</strong></small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-soft-indigo px-3 py-2">Confidence: {{ rec.confidence_score }}%</span>
+                    <span class="badge {% if rec.status == 'invested' %}badge-soft-emerald{% elif rec.status == 'sold' %}badge-soft-amber{% else %}bg-light text-dark border{% endif %} px-3 py-2">
+                        {{ rec.get_status_display }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="pro-card-body">
+                <div class="row g-3 mb-3">
+                    <!-- Exact Buy Date & Time -->
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-3 border h-100" style="background: #ecfdf5; border-color: #a7f3d0 !important;">
+                            <div class="small fw-bold text-success text-uppercase mb-1">
+                                <i class="bi bi-calendar-check me-1"></i>Exact Buy Date &amp; Time
+                            </div>
+                            <div class="fs-6 fw-bold text-dark">
+                                {% timezone "Asia/Kolkata" %}{{ rec.buy_datetime|date:"D, d M Y · h:i A" }} IST{% endtimezone %}
+                            </div>
+                            <div class="small text-muted mt-1">
+                                Ref Entry Price: <strong>{{ rec.entry_price_ref|floatformat:2 }} {{ rec.instrument.currency }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exact Sell Date & Time -->
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-3 border h-100" style="background: #fffbeb; border-color: #fde68a !important;">
+                            <div class="small fw-bold text-warning-emphasis text-uppercase mb-1">
+                                <i class="bi bi-calendar-event me-1"></i>Exact Sell Date &amp; Time
+                            </div>
+                            <div class="fs-6 fw-bold text-dark">
+                                {% timezone "Asia/Kolkata" %}{{ rec.sell_datetime|date:"D, d M Y · h:i A" }} IST{% endtimezone %}
+                            </div>
+                            <div class="small text-muted mt-1">
+                                Horizon: <strong>{{ rec.horizon_label }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Allocation & Targets -->
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-3 border bg-light h-100">
+                            <div class="small fw-bold text-primary text-uppercase mb-1">
+                                <i class="bi bi-bullseye me-1"></i>Allocation &amp; Price Targets
+                            </div>
+                            <div class="d-flex justify-content-between small">
+                                <span>Allocation ({{ rec.allocation_pct }}%):</span>
+                                <strong>&#8377;{{ rec.invest_amount|floatformat:0 }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between small">
+                                <span>Target (+{{ rec.expected_return_pct }}%):</span>
+                                <strong class="text-success">{{ rec.target_price|floatformat:2 }} {{ rec.instrument.currency }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between small">
+                                <span>Stop-Loss:</span>
+                                <strong class="text-danger">{{ rec.stop_loss_price|floatformat:2 }} {{ rec.instrument.currency }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rationale -->
+                <div class="row g-3 mb-3 small">
+                    <div class="col-md-6">
+                        <div class="p-2 px-3 rounded-3 bg-light border">
+                            <strong class="text-primary"><i class="bi bi-stars me-1"></i>Astrology Muhurat &amp; Dasha Reason:</strong>
+                            <div class="text-muted mt-1">{{ rec.astro_timing_reason }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2 px-3 rounded-3 bg-light border">
+                            <strong class="text-success"><i class="bi bi-graph-up-arrow me-1"></i>Market Technicals:</strong>
+                            <div class="text-muted mt-1">{{ rec.technical_reason }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Persistent Status & Notes Update -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                    <form method="post" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_status">
+                        <input type="hidden" name="rec_id" value="{{ rec.recommendation_id }}">
+                        <label class="small fw-semibold text-muted mb-0">Status:</label>
+                        <select name="status" class="form-select form-select-sm" style="width: auto;">
+                            <option value="planned" {% if rec.status == 'planned' %}selected{% endif %}>Planned</option>
+                            <option value="invested" {% if rec.status == 'invested' %}selected{% endif %}>Invested</option>
+                            <option value="sold" {% if rec.status == 'sold' %}selected{% endif %}>Sold</option>
+                        </select>
+                        <input type="text" name="notes" class="form-control form-control-sm" style="max-width: 340px;"
+                               value="{{ rec.notes }}" placeholder="Add your personal trade notes (saved in DB)...">
+                        <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold">
+                            <i class="bi bi-save me-1"></i>Save Update
+                        </button>
+                    </form>
+                    <form method="post" onsubmit="return confirm('Remove this saved recommendation?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_rec">
+                        <input type="hidden" name="rec_id" value="{{ rec.recommendation_id }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="pro-card p-4 text-center text-muted">
+            Click <strong>Generate</strong> above to create and save your personalized Stock &amp; Buy/Sell Timing plan.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

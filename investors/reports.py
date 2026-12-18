@@ -11,7 +11,14 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from investors.models import BirthDetail, Consent, InvestorPerformance, SurveyResponse
-from research.models import DashaPeriod, NatalChart, PlanetaryAspect, PlanetaryPosition, Prediction
+from research.models import (
+    DashaPeriod,
+    InvestmentRecommendation,
+    NatalChart,
+    PlanetaryAspect,
+    PlanetaryPosition,
+    Prediction,
+)
 
 
 def _styled_table(data, col_widths=None):
@@ -136,6 +143,24 @@ def build_full_research_pdf(user) -> HttpResponse:
         story.append(_styled_table(pred_rows, col_widths=[155, 115, 150, 80]))
     else:
         story.append(Paragraph('Complete your profile, birth chart, survey, and performance to view personal model observations.', styles['Normal']))
+
+    # Stock Recommendations & Buy/Sell Timing
+    recs = InvestmentRecommendation.objects.filter(investor=investor)[:8]
+    story.append(Spacer(1, 12))
+    story.append(Paragraph('6. Where to Invest, Stock Picks & Exact Buy/Sell Timing', styles['Heading2']))
+    if recs:
+        rec_rows = [['Where to Invest', 'Stock', 'Buy Date & Time (IST)', 'Sell Date & Time (IST)', 'Target / SL']]
+        for r in recs:
+            rec_rows.append([
+                r.where_to_invest[:28],
+                r.stock_symbol,
+                r.buy_datetime.strftime('%d %b %Y, %I:%M %p'),
+                r.sell_datetime.strftime('%d %b %Y, %I:%M %p'),
+                f'{float(r.target_price):.2f} / {float(r.stop_loss_price):.2f}',
+            ])
+        story.append(_styled_table(rec_rows, col_widths=[125, 75, 110, 110, 80]))
+    else:
+        story.append(Paragraph('No saved stock timing recommendations yet.', styles['Normal']))
 
     story.append(Spacer(1, 14))
     story.append(

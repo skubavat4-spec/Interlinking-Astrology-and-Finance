@@ -149,11 +149,10 @@ def login_view(request):
         initial = {'username': prefill_username} if prefill_username else None
         form = LoginForm(initial=initial)
 
-    has_demo_accounts = AppUser.objects.filter(username__in=['demo_investor', 'research_admin']).exists()
     return render(
         request,
         'accounts/login.html',
-        {'form': form, 'next': next_url, 'has_demo_accounts': has_demo_accounts},
+        {'form': form, 'next': next_url},
     )
 
 

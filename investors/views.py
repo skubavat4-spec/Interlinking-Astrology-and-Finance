@@ -27,6 +27,7 @@ from research.models import (
     AstroEvent,
     DashaPeriod,
     Instrument,
+    InvestmentRecommendation,
     MarketPrice,
     ModelExperiment,
     NatalChart,
@@ -35,6 +36,11 @@ from research.models import (
     Prediction,
     StatisticalTest,
     TechnicalIndicator,
+)
+from research.services.recommendation_engine import (
+    HORIZON_SPECS,
+    ensure_investor_recommendations,
+    generate_and_save_recommendations,
 )
 from research.services.astrology_engine import (
     PLANET_SHORT,
@@ -69,7 +75,7 @@ def _get_current_dasha(chart):
 
 
 def _maybe_update_predictions(investor):
-    """Only imports ML stack and updates predictions when all required data exists."""
+    """Updates ML predictions and refreshes unexecuted ('planned') stock timing picks."""
     if (
         NatalChart.objects.filter(investor=investor).exists()
         and SurveyResponse.objects.filter(investor=investor).exists()
@@ -77,6 +83,12 @@ def _maybe_update_predictions(investor):
     ):
         from research.services.ml_analytics import ensure_investor_prediction
         ensure_investor_prediction(investor)
+
+    # Refresh planned recommendations with latest astro/survey context while preserving invested/sold history
+    if not InvestmentRecommendation.objects.filter(investor=investor).exists() or InvestmentRecommendation.objects.filter(
+        investor=investor, status='planned'
+    ).exists():
+        generate_and_save_recommendations(investor, total_capital=100000.0, replace_planned=True)
 
 
 def _next_onboarding_step(investor):
@@ -151,6 +163,7 @@ def investor_home(request):
     latest_preds = Prediction.objects.filter(investor=investor).select_related('experiment')[:3]
     recent_astro_events = AstroEvent.objects.all()[:5]
     next_cta_label, next_cta_url = _next_onboarding_step(investor)
+    stock_recs = ensure_investor_recommendations(investor)[:4]
 
     return render(request, 'investors/home.html', {
         'active_section': 'home',
@@ -167,6 +180,7 @@ def investor_home(request):
         'sun_pos': positions.get('Sun'),
         'latest_preds': latest_preds,
         'recent_astro_events': recent_astro_events,
+        'stock_recs': stock_recs,
         'has_perf_data': has_perf_data,
         'has_beh_data': has_beh_data,
         'next_cta_label': next_cta_label,
@@ -633,6 +647,8 @@ def my_research_results(request):
             exp_chart['labels'].append(f'{exp.algorithm_name[:14]} · {m.metric_name}')
             exp_chart['values'].append(round(float(m.metric_value), 3))
 
+    stock_recs = ensure_investor_recommendations(investor)
+
     return render(request, 'investors/research_results.html', {
         'active_section': 'research_results',
         'chart': chart,
@@ -641,6 +657,7 @@ def my_research_results(request):
         'current_dasha': current_dasha,
         'positions': positions,
         'predictions': predictions,
+        'stock_recs': stock_recs,
         'experiments': experiments,
         'stat_tests': stat_tests,
         'instruments': instruments,
@@ -651,6 +668,81 @@ def my_research_results(request):
         'scatter_json': json.dumps({'cohort': cohort_points, 'mine': my_point}),
         'market_json': json.dumps(market_series),
         'exp_chart_json': json.dumps(exp_chart),
+    })
+
+
+# ==============================================================================
+# 08B. Where to Invest & Exact Stock Buy/Sell Timing Planner
+# ==============================================================================
+
+@investor_required
+def stock_recommendations(request):
+    investor = request.user.investor
+    survey = SurveyResponse.objects.filter(investor=investor).first()
+    chart = NatalChart.objects.filter(investor=investor).first()
+    current_dasha = _get_current_dasha(chart)
+    instruments = list(Instrument.objects.filter(is_active=True))
+
+    if request.method == 'POST':
+        action = request.POST.get('action', 'generate')
+        if action == 'generate':
+            try:
+                capital = float(request.POST.get('total_capital', 100000) or 100000)
+                if capital < 1000:
+                    capital = 1000.0
+            except ValueError:
+                capital = 100000.0
+            horizon = request.POST.get('horizon') or None
+            focus_symbol = (request.POST.get('focus_symbol') or '').strip() or None
+            created = generate_and_save_recommendations(
+                investor,
+                total_capital=capital,
+                horizon=horizon,
+                focus_symbol=focus_symbol,
+                replace_planned=True,
+            )
+            messages.success(
+                request,
+                f'Generated & saved {len(created)} personalized stock recommendation(s) with exact Buy & Sell dates/times!',
+            )
+            return redirect('stock_recommendations')
+
+        if action == 'update_status':
+            rec_id = request.POST.get('rec_id')
+            rec = get_object_or_404(InvestmentRecommendation, recommendation_id=rec_id, investor=investor)
+            new_status = request.POST.get('status', rec.status)
+            if new_status in ('planned', 'invested', 'sold'):
+                rec.status = new_status
+            rec.notes = (request.POST.get('notes') or '').strip()
+            rec.save(update_fields=['status', 'notes', 'updated_at'])
+            messages.success(request, f'{rec.stock_symbol} updated to "{rec.get_status_display()}" and saved.')
+            return redirect('stock_recommendations')
+
+        if action == 'delete_rec':
+            rec_id = request.POST.get('rec_id')
+            rec = get_object_or_404(InvestmentRecommendation, recommendation_id=rec_id, investor=investor)
+            rec.delete()
+            messages.info(request, 'Recommendation removed.')
+            return redirect('stock_recommendations')
+
+    recommendations = ensure_investor_recommendations(investor)
+    planned_recs = [r for r in recommendations if r.status == 'planned']
+    active_recs = [r for r in recommendations if r.status in ('invested', 'sold')]
+    total_allocated = sum(float(r.invest_amount or 0) for r in planned_recs) or 100000.0
+    default_horizon = survey.trading_frequency if survey and survey.trading_frequency else 'Weekly / Swing'
+
+    return render(request, 'investors/stock_recommendations.html', {
+        'active_section': 'stock_recommendations',
+        'recommendations': recommendations,
+        'planned_recs': planned_recs,
+        'active_recs': active_recs,
+        'instruments': instruments,
+        'horizons': list(HORIZON_SPECS.keys()),
+        'default_horizon': default_horizon,
+        'total_allocated': round(total_allocated, 2),
+        'chart': chart,
+        'survey': survey,
+        'current_dasha': current_dasha,
     })
 
 
