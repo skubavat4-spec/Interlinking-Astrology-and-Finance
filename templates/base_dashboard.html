@@ -1,13 +1,15 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Investor Dashboard | AstroFinance{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
@@ -15,6 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="{% static 'js/spa_router.js' %}" defer></script>
 </head>
+
 <body>
     <div id="appDashboardShell">
         <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(true)"></div>
@@ -29,7 +32,8 @@
                         <div style="font-size: 0.7rem; color: #94a3b8;">Research Portal v1.0</div>
                     </div>
                 </div>
-                <button class="btn btn-sm btn-outline-light d-lg-none" type="button" onclick="toggleSidebar(true)" aria-label="Close sidebar">
+                <button class="btn btn-sm btn-outline-light d-lg-none" type="button" onclick="toggleSidebar(true)"
+                    aria-label="Close sidebar">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -38,63 +42,77 @@
                 {% if request.user.investor_id %}
                 <div class="nav-section-label">Investor Dashboard (10 Modules)</div>
 
-                <a href="{% url 'investor_home' %}" class="sidebar-link {% if active_section == 'home' %}active{% endif %}">
+                <a href="{% url 'investor_home' %}"
+                    class="sidebar-link {% if active_section == 'home' %}active{% endif %}">
                     <span class="nav-num">01</span>
                     <span>Dashboard Home</span>
                 </a>
 
-                <a href="{% url 'investor_profile' %}" class="sidebar-link {% if active_section == 'profile' %}active{% endif %}">
+                <a href="{% url 'investor_profile' %}"
+                    class="sidebar-link {% if active_section == 'profile' %}active{% endif %}">
                     <span class="nav-num">02</span>
                     <span>My Profile</span>
                     {% if nav_status.profile %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
                 </a>
 
-                <a href="{% url 'birth_details' %}" class="sidebar-link {% if active_section == 'birth_details' %}active{% endif %}">
+                <a href="{% url 'birth_details' %}"
+                    class="sidebar-link {% if active_section == 'birth_details' %}active{% endif %}">
                     <span class="nav-num">03</span>
                     <span>Birth Details</span>
                     {% if nav_status.birth %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
                 </a>
 
-                <a href="{% url 'my_birth_chart' %}" class="sidebar-link {% if active_section == 'birth_chart' %}active{% endif %}">
+                <a href="{% url 'my_birth_chart' %}"
+                    class="sidebar-link {% if active_section == 'birth_chart' %}active{% endif %}">
                     <span class="nav-num">04</span>
                     <span>My Birth Chart</span>
                     {% if nav_status.chart %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
                 </a>
 
-                <a href="{% url 'investment_questionnaire' %}" class="sidebar-link {% if active_section == 'investment_q' %}active{% endif %}">
+                <a href="{% url 'investment_questionnaire' %}"
+                    class="sidebar-link {% if active_section == 'investment_q' %}active{% endif %}">
                     <span class="nav-num">05</span>
                     <span>Investment Questionnaire</span>
-                    {% if nav_status.investment_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
+                    {% if nav_status.investment_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{%
+                    endif %}
                 </a>
 
-                <a href="{% url 'behavioral_finance' %}" class="sidebar-link {% if active_section == 'behavioral' %}active{% endif %}">
+                <a href="{% url 'behavioral_finance' %}"
+                    class="sidebar-link {% if active_section == 'behavioral' %}active{% endif %}">
                     <span class="nav-num">06</span>
                     <span>Behavioral Finance</span>
-                    {% if nav_status.behavioral_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
+                    {% if nav_status.behavioral_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{%
+                    endif %}
                 </a>
 
-                <a href="{% url 'investment_performance' %}" class="sidebar-link {% if active_section == 'performance' %}active{% endif %}">
+                <a href="{% url 'investment_performance' %}"
+                    class="sidebar-link {% if active_section == 'performance' %}active{% endif %}">
                     <span class="nav-num">07</span>
                     <span>Investment Performance</span>
-                    {% if nav_status.performance %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
+                    {% if nav_status.performance %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{%
+                    endif %}
                 </a>
 
-                <a href="{% url 'my_research_results' %}" class="sidebar-link {% if active_section == 'research_results' %}active{% endif %}">
+                <a href="{% url 'my_research_results' %}"
+                    class="sidebar-link {% if active_section == 'research_results' %}active{% endif %}">
                     <span class="nav-num">08</span>
                     <span>My Research Results</span>
                 </a>
 
-                <a href="{% url 'stock_recommendations' %}" class="sidebar-link {% if active_section == 'stock_recommendations' %}active{% endif %}">
+                <a href="{% url 'stock_recommendations' %}"
+                    class="sidebar-link {% if active_section == 'stock_recommendations' %}active{% endif %}">
                     <span class="nav-num">AI</span>
                     <span>Stock &amp; Buy/Sell Timing</span>
                 </a>
 
-                <a href="{% url 'reports_center' %}" class="sidebar-link {% if active_section == 'reports' %}active{% endif %}">
+                <a href="{% url 'reports_center' %}"
+                    class="sidebar-link {% if active_section == 'reports' %}active{% endif %}">
                     <span class="nav-num">09</span>
                     <span>Reports</span>
                 </a>
 
-                <a href="{% url 'settings_consent' %}" class="sidebar-link {% if active_section == 'settings' %}active{% endif %}">
+                <a href="{% url 'settings_consent' %}"
+                    class="sidebar-link {% if active_section == 'settings' %}active{% endif %}">
                     <span class="nav-num">10</span>
                     <span>Settings &amp; Consent</span>
                 </a>
@@ -103,53 +121,64 @@
                 {% if request.user.role == 'admin' %}
                 <div class="nav-section-label mt-2">Admin Dashboard (10 Modules)</div>
 
-                <a href="{% url 'admin_home' %}" class="sidebar-link {% if active_section == 'admin_home' %}active{% endif %}">
+                <a href="{% url 'admin_home' %}"
+                    class="sidebar-link {% if active_section == 'admin_home' %}active{% endif %}">
                     <span class="nav-num">01</span>
                     <span>Admin Home</span>
                 </a>
-                <a href="{% url 'admin_daily_schedule' %}" class="sidebar-link {% if active_section == 'admin_daily' %}active{% endif %}">
+                <a href="{% url 'admin_daily_schedule' %}"
+                    class="sidebar-link {% if active_section == 'admin_daily' %}active{% endif %}">
                     <span class="nav-num">02</span>
                     <span>Daily Schedule</span>
                 </a>
-                <a href="{% url 'admin_monthly_schedule' %}" class="sidebar-link {% if active_section == 'admin_monthly' %}active{% endif %}">
+                <a href="{% url 'admin_monthly_schedule' %}"
+                    class="sidebar-link {% if active_section == 'admin_monthly' %}active{% endif %}">
                     <span class="nav-num">03</span>
                     <span>Monthly Schedule</span>
                 </a>
-                <a href="{% url 'admin_yearly_schedule' %}" class="sidebar-link {% if active_section == 'admin_yearly' %}active{% endif %}">
+                <a href="{% url 'admin_yearly_schedule' %}"
+                    class="sidebar-link {% if active_section == 'admin_yearly' %}active{% endif %}">
                     <span class="nav-num">04</span>
                     <span>Yearly Schedule</span>
                 </a>
-                <a href="{% url 'admin_appointments' %}" class="sidebar-link {% if active_section == 'admin_appointments' %}active{% endif %}">
+                <a href="{% url 'admin_appointments' %}"
+                    class="sidebar-link {% if active_section == 'admin_appointments' %}active{% endif %}">
                     <span class="nav-num">05</span>
                     <span>Appointments</span>
                 </a>
-                <a href="{% url 'admin_add_schedule' %}" class="sidebar-link {% if active_section == 'admin_add_schedule' %}active{% endif %}">
+                <a href="{% url 'admin_add_schedule' %}"
+                    class="sidebar-link {% if active_section == 'admin_add_schedule' %}active{% endif %}">
                     <span class="nav-num">06</span>
                     <span>Add New Schedule</span>
                 </a>
-                <a href="{% url 'admin_reminders' %}" class="sidebar-link {% if active_section == 'admin_reminders' %}active{% endif %}">
+                <a href="{% url 'admin_reminders' %}"
+                    class="sidebar-link {% if active_section == 'admin_reminders' %}active{% endif %}">
                     <span class="nav-num">07</span>
                     <span>Reminders &amp; Alerts</span>
-                    {% if unread_reminders_count %}<span class="badge bg-warning text-dark rounded-pill ms-auto">{{ unread_reminders_count }}</span>{% endif %}
+                    {% if unread_reminders_count %}<span class="badge bg-warning text-dark rounded-pill ms-auto">{{
+                        unread_reminders_count }}</span>{% endif %}
                 </a>
-                <a href="{% url 'admin_calendar_view' %}" class="sidebar-link {% if active_section == 'admin_calendar' %}active{% endif %}">
+                <a href="{% url 'admin_calendar_view' %}"
+                    class="sidebar-link {% if active_section == 'admin_calendar' %}active{% endif %}">
                     <span class="nav-num">08</span>
                     <span>Calendar View</span>
                 </a>
-                <a href="{% url 'admin_reports_history' %}" class="sidebar-link {% if active_section == 'admin_reports' %}active{% endif %}">
+                <a href="{% url 'admin_reports_history' %}"
+                    class="sidebar-link {% if active_section == 'admin_reports' %}active{% endif %}">
                     <span class="nav-num">09</span>
                     <span>Reports &amp; History</span>
                 </a>
-                <a href="{% url 'admin_profile_settings' %}" class="sidebar-link {% if active_section == 'admin_profile' %}active{% endif %}">
+                <a href="{% url 'admin_profile_settings' %}"
+                    class="sidebar-link {% if active_section == 'admin_profile' %}active{% endif %}">
                     <span class="nav-num">10</span>
                     <span>Profile &amp; Settings</span>
                 </a>
 
-                <div class="nav-section-label mt-2">Research Database</div>
+                <!-- <div class="nav-section-label mt-2">Research Database</div>
                 <a href="{% url 'research_overview' %}" class="sidebar-link {% if active_section == 'research_admin' %}active{% endif %}">
                     <span class="nav-num">DB</span>
                     <span>Database Overview</span>
-                </a>
+                </a> -->
                 {% endif %}
             </nav>
 
@@ -173,27 +202,32 @@
         <div class="main-workspace">
             <header class="topbar-shell d-flex align-items-center justify-content-between gap-3">
                 <div class="d-flex align-items-center gap-2">
-                    <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" onclick="toggleSidebar()" aria-label="Open menu">
+                    <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" onclick="toggleSidebar()"
+                        aria-label="Open menu">
                         <i class="bi bi-list"></i>
                     </button>
                     <div>
                         <h6 class="fw-bold mb-0">{% block page_title %}Investor Dashboard{% endblock %}</h6>
-                        <small class="text-muted d-none d-sm-inline">Interlinking Astrology &amp; Finance: Predictive Power of Birth Charts in Market Behavior</small>
+                        <small class="text-muted d-none d-sm-inline">Interlinking Astrology &amp; Finance: Predictive
+                            Power of Birth Charts in Market Behavior</small>
                     </div>
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
                     {% if nav_investor %}
-                    <span class="badge badge-soft-indigo px-3 py-2 rounded-pill d-none d-md-inline-flex align-items-center">
+                    <span
+                        class="badge badge-soft-indigo px-3 py-2 rounded-pill d-none d-md-inline-flex align-items-center">
                         <i class="bi bi-fingerprint me-1"></i>{{ nav_investor.participant_code }}
                     </span>
                     {% endif %}
                     {% if request.user.investor_id %}
-                    <a href="{% url 'investor_profile' %}" class="badge bg-light text-dark border px-3 py-2 rounded-pill text-decoration-none">
+                    <a href="{% url 'investor_profile' %}"
+                        class="badge bg-light text-dark border px-3 py-2 rounded-pill text-decoration-none">
                         <i class="bi bi-person-circle me-1 text-primary"></i>{{ request.user.username }}
                     </a>
                     {% else %}
-                    <a href="{% url 'admin_profile_settings' %}" class="badge bg-light text-dark border px-3 py-2 rounded-pill text-decoration-none">
+                    <a href="{% url 'admin_profile_settings' %}"
+                        class="badge bg-light text-dark border px-3 py-2 rounded-pill text-decoration-none">
                         <i class="bi bi-person-badge me-1 text-primary"></i>{{ request.user.username }}
                     </a>
                     {% endif %}
@@ -205,12 +239,13 @@
 
             <main class="content-shell">
                 {% if messages %}
-                    {% for msg in messages %}
-                        <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show shadow-sm border-0 rounded-3" role="alert">
-                            {{ msg }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    {% endfor %}
+                {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show shadow-sm border-0 rounded-3"
+                    role="alert">
+                    {{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
                 {% endif %}
 
                 {% block content %}{% endblock %}
@@ -222,4 +257,5 @@
         </div>
     </div>
 </body>
+
 </html>
