@@ -155,8 +155,7 @@
                     class="sidebar-link {% if active_section == 'admin_reminders' %}active{% endif %}">
                     <span class="nav-num">07</span>
                     <span>Reminders &amp; Alerts</span>
-                    {% if unread_reminders_count %}<span class="badge bg-warning text-dark rounded-pill ms-auto">{{
-                        unread_reminders_count }}</span>{% endif %}
+                    {% if unread_reminders_count %}<span class="badge bg-warning text-dark rounded-pill ms-auto">{{ unread_reminders_count }}</span>{% endif %}
                 </a>
                 <a href="{% url 'admin_calendar_view' %}"
                     class="sidebar-link {% if active_section == 'admin_calendar' %}active{% endif %}">
@@ -173,12 +172,6 @@
                     <span class="nav-num">10</span>
                     <span>Profile &amp; Settings</span>
                 </a>
-
-                <!-- <div class="nav-section-label mt-2">Research Database</div>
-                <a href="{% url 'research_overview' %}" class="sidebar-link {% if active_section == 'research_admin' %}active{% endif %}">
-                    <span class="nav-num">DB</span>
-                    <span>Database Overview</span>
-                </a> -->
                 {% endif %}
             </nav>
 
