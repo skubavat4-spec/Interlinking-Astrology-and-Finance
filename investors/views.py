@@ -55,6 +55,21 @@ from research.services.astrology_engine import (
 from research.services.geocoding import CITY_DATABASE, search_places
 
 
+SPA_TRACKED_VIEWS = {
+    'investor_home',
+    'investor_profile',
+    'birth_details',
+    'my_birth_chart',
+    'investment_questionnaire',
+    'behavioral_finance',
+    'investment_performance',
+    'my_research_results',
+    'stock_recommendations',
+    'reports_center',
+    'settings_consent',
+}
+
+
 def investor_required(view_func):
     """Ensures the authenticated user has a linked Investor profile."""
     @wraps(view_func)
@@ -63,6 +78,12 @@ def investor_required(view_func):
         if not getattr(request.user, 'investor_id', None):
             messages.info(request, 'Researcher Admin account redirected to Overview.')
             return redirect('research_overview')
+        if (
+            request.method == 'GET'
+            and getattr(request, 'resolver_match', None)
+            and request.resolver_match.url_name in SPA_TRACKED_VIEWS
+        ):
+            request.session['spa_active_view'] = request.resolver_match.url_name
         return view_func(request, *args, **kwargs)
     return _wrapped
 

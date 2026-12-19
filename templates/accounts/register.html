@@ -79,7 +79,7 @@
                     {% endfor %}
                 {% endif %}
 
-                <form method="post" autocomplete="on" data-enter-nav="true" novalidate>
+                <form method="post" action="{% url 'register' %}" autocomplete="on" data-enter-nav="true" novalidate>
                     {% csrf_token %}
                     {% if form.non_field_errors %}
                         <div class="alert alert-danger py-2 px-3 small rounded-3 d-flex align-items-start gap-2">
@@ -243,7 +243,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script data-spa-exec="true">
     (function () {
         const pwInput = document.getElementById('{{ form.password.id_for_label }}');
         const cpwInput = document.getElementById('{{ form.confirm_password.id_for_label }}');

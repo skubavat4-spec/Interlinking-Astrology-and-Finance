@@ -52,6 +52,8 @@ def login_view(request):
         if form.is_valid():
             user = form.cleaned_data['user']
             login(request, user)
+            request.session.pop('spa_active_view', None)
+            request.session.pop('spa_auth_mode', None)
             messages.success(request, f'Welcome back, {user.username}!')
             if next_url and url_has_allowed_host_and_scheme(
                 next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
@@ -62,6 +64,7 @@ def login_view(request):
             _set_persistent_auth_cookies(target, user, request)
             return target
     else:
+        request.session['spa_auth_mode'] = 'login'
         prefill_username = request.session.pop('just_registered_username', '')
         initial = {'username': prefill_username} if prefill_username else None
         form = LoginForm(initial=initial)
@@ -113,6 +116,7 @@ def register_view(request):
                 data_use_scope='Anonymized academic research on astrology features, behavioral biases, and market returns.',
             )
         request.session['just_registered_username'] = user.username
+        request.session['spa_auth_mode'] = 'login'
         messages.success(
             request,
             f'Account created! Your Participant Code is {investor.participant_code}. Please sign in below.',
@@ -121,10 +125,12 @@ def register_view(request):
         _set_persistent_auth_cookies(resp, user, request)
         return resp
 
+    request.session['spa_auth_mode'] = 'register'
     return render(request, 'accounts/register.html', {'form': form})
 
 
 def logout_view(request):
     logout(request)
+    request.session['spa_auth_mode'] = 'login'
     messages.info(request, 'You have been signed out. Sign in anytime with your existing account.')
     return redirect('login')

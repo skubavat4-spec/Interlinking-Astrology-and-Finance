@@ -123,8 +123,8 @@
                     <h6 class="fw-bold mb-0"><i class="bi bi-graph-up me-1 text-success"></i> Market Technicals ({{ selected_inst.symbol }})</h6>
                     <small class="text-muted">{{ selected_inst.instrument_name }} · Close, EMA-20 &amp; EMA-50</small>
                 </div>
-                <form method="get" class="d-flex align-items-center gap-2">
-                    <select name="symbol" class="form-select form-select-sm" onchange="this.form.submit()">
+                <form method="get" action="{% url 'my_research_results' %}" class="d-flex align-items-center gap-2">
+                    <select name="symbol" class="form-select form-select-sm" onchange="this.form.requestSubmit()">
                         {% for inst in instruments %}
                             <option value="{{ inst.symbol }}" {% if selected_inst and inst.symbol == selected_inst.symbol %}selected{% endif %}>
                                 {{ inst.symbol }} ({{ inst.exchange }})
@@ -208,7 +208,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script data-spa-exec="true">
 const scatterData = {{ scatter_json|safe }};
 new Chart(document.getElementById('cohortScatterChart'), {
     type: 'scatter',

@@ -30,7 +30,7 @@
             </div>
         </div>
         <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
-            <form method="post">
+            <form method="post" action="{% url 'my_birth_chart' %}">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="regenerate">
                 <button type="submit" class="btn btn-warning fw-semibold text-dark">
@@ -435,7 +435,7 @@
     <div class="small text-muted">
         <strong>Complete Janam Kundali Export:</strong> Download your D1, D9, 12 Houses, Nakshatra &amp; Vimshottari Dasha report as a formatted PDF.
     </div>
-    <a href="{% url 'download_chart_pdf' %}" class="btn btn-primary fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+    <a href="{% url 'download_chart_pdf' %}" data-no-spa="true" class="btn btn-primary fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
         <i class="bi bi-file-earmark-pdf me-1"></i> Download Kundali PDF
     </a>
 </div>
@@ -444,7 +444,7 @@
 
 {% block extra_js %}
 {% if chart %}
-<script>
+<script data-spa-exec="true">
 const wheelPlanets = {{ wheel_planets_json|safe }};
 const svg = document.getElementById('zodiacWheelSvg');
 const cx = 200, cy = 200, rOuter = 175, rMid = 135, rInner = 82;

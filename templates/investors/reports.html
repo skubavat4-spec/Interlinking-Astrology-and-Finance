@@ -14,7 +14,7 @@
                         Includes Participant Profile, Consent Status, Sidereal Birth Chart table, Behavioral Finance Scores, Performance Ledger, and ML Research Observations.
                     </p>
                 </div>
-                <a href="{% url 'download_full_pdf' %}" class="btn btn-primary fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                <a href="{% url 'download_full_pdf' %}" data-no-spa="true" class="btn btn-primary fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
                     <i class="bi bi-download me-1"></i> Download Full Research PDF
                 </a>
             </div>
@@ -31,7 +31,7 @@
                         Exports your planetary longitudes, signs, house placements, planetary aspects, and Vimshottari Mahadasha/Antardasha timeline.
                     </p>
                 </div>
-                <a href="{% url 'download_chart_pdf' %}" class="btn btn-outline-primary fw-semibold {% if not has_chart %}disabled{% endif %}">
+                <a href="{% url 'download_chart_pdf' %}" data-no-spa="true" class="btn btn-outline-primary fw-semibold {% if not has_chart %}disabled{% endif %}">
                     <i class="bi bi-download me-1"></i> Download Birth Chart PDF
                 </a>
             </div>
@@ -46,7 +46,7 @@
                     <h6 class="fw-bold">Investment Performance CSV</h6>
                     <p class="text-muted small">Period-level ROI, P&amp;L, Sharpe ratio, win rate, and holding period dataset.</p>
                 </div>
-                <a href="{% url 'download_performance_csv' %}" class="btn btn-sm btn-outline-dark fw-semibold">Download CSV</a>
+                <a href="{% url 'download_performance_csv' %}" data-no-spa="true" class="btn btn-sm btn-outline-dark fw-semibold">Download CSV</a>
             </div>
         </div>
     </div>
@@ -59,7 +59,7 @@
                     <h6 class="fw-bold">Planetary Positions CSV</h6>
                     <p class="text-muted small">Exact sidereal degrees, zodiac signs, houses, speeds, and retrograde flags.</p>
                 </div>
-                <a href="{% url 'download_astrology_csv' %}" class="btn btn-sm btn-outline-dark fw-semibold {% if not has_chart %}disabled{% endif %}">Download CSV</a>
+                <a href="{% url 'download_astrology_csv' %}" data-no-spa="true" class="btn btn-sm btn-outline-dark fw-semibold {% if not has_chart %}disabled{% endif %}">Download CSV</a>
             </div>
         </div>
     </div>
@@ -72,7 +72,7 @@
                     <h6 class="fw-bold">Behavioral Survey CSV</h6>
                     <p class="text-muted small">Risk tolerance, financial literacy, astrology belief, overconfidence, loss aversion &amp; herd scores.</p>
                 </div>
-                <a href="{% url 'download_survey_csv' %}" class="btn btn-sm btn-outline-dark fw-semibold">Download CSV</a>
+                <a href="{% url 'download_survey_csv' %}" data-no-spa="true" class="btn btn-sm btn-outline-dark fw-semibold">Download CSV</a>
             </div>
         </div>
     </div>

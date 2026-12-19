@@ -32,6 +32,15 @@
                         </span>
                     </div>
                 </div>
+
+                <div class="border-top pt-3 mt-3 d-grid gap-2">
+                    <a href="{% url 'settings_consent' %}" class="btn btn-outline-secondary btn-sm fw-semibold">
+                        <i class="bi bi-shield-lock me-1"></i> Account &amp; Password Settings
+                    </a>
+                    <a href="{% url 'logout' %}" class="btn btn-danger btn-sm fw-semibold">
+                        <i class="bi bi-box-arrow-right me-1"></i> Sign Out / Logout
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -45,7 +54,7 @@
                 </div>
             </div>
             <div class="pro-card-body">
-                <form method="post" novalidate>
+                <form method="post" action="{% url 'investor_profile' %}" novalidate>
                     {% csrf_token %}
                     {% if form.non_field_errors %}
                         <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>

@@ -71,6 +71,9 @@
             <a href="{% url 'investment_performance' %}" class="step-pill {% if nav_status.performance %}done{% endif %}">
                 <i class="bi {% if nav_status.performance %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> 7. Performance
             </a>
+            <a href="{% url 'stock_recommendations' %}" class="step-pill {% if stock_recs %}done{% endif %}">
+                <i class="bi {% if stock_recs %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> 8. Stock Buy/Sell Timing
+            </a>
         </div>
     </div>
 </div>
@@ -339,7 +342,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script data-spa-exec="true">
 {% if has_perf_data %}
 const perfData = {{ perf_chart_json|safe }};
 new Chart(document.getElementById('homePerfChart'), {

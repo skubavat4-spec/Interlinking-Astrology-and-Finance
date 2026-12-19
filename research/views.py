@@ -31,6 +31,12 @@ def admin_required(view_func):
         if request.user.role != 'admin':
             messages.error(request, 'Access restricted: Admin/Researcher role required.')
             return redirect('investor_home')
+        if (
+            request.method == 'GET'
+            and getattr(request, 'resolver_match', None)
+            and request.resolver_match.url_name == 'research_overview'
+        ):
+            request.session['spa_active_view'] = 'research_overview'
         return view_func(request, *args, **kwargs)
     return _wrapped
 

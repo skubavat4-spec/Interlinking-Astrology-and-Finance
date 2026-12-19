@@ -193,6 +193,12 @@ class EndToEndInvestorPersistenceTests(TestCase):
 
         profile_resp = self.client.get(reverse('investor_profile'))
         self.assertContains(profile_resp, 'Master Degree')
+        self.assertContains(profile_resp, reverse('logout'))
+
+        # Verify single-URL root '/' serves active dashboard without redirecting away
+        root_dash = self.client.get(reverse('root'))
+        self.assertEqual(root_dash.status_code, 200)
+        self.assertContains(root_dash, 'Master Degree')
 
         birth_resp = self.client.get(reverse('birth_details'))
         self.assertContains(birth_resp, 'Mumbai')
@@ -204,3 +210,9 @@ class EndToEndInvestorPersistenceTests(TestCase):
         pdf_resp = self.client.get(reverse('download_full_pdf'))
         self.assertEqual(pdf_resp.status_code, 200)
         self.assertEqual(pdf_resp['Content-Type'], 'application/pdf')
+
+        # Logout via root '/' keeps URL at '/' and renders Login directly
+        self.client.get(reverse('logout'))
+        root_after_logout = self.client.get(reverse('root'))
+        self.assertEqual(root_after_logout.status_code, 200)
+        self.assertContains(root_after_logout, 'Sign In &amp; Open Dashboard')

@@ -14,7 +14,7 @@
                 <span class="badge badge-soft-amber">Sidereal Lahiri System</span>
             </div>
             <div class="pro-card-body">
-                <form method="post" novalidate>
+                <form method="post" action="{% url 'birth_details' %}" novalidate>
                     {% csrf_token %}
                     {% if form.non_field_errors %}
                         <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
@@ -108,7 +108,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script data-spa-exec="true">
 const localCities = {{ city_presets_json|safe }};
 const placeInput = document.getElementById('id_birth_place');
 const latInput = document.getElementById('id_latitude');
@@ -192,6 +192,7 @@ placeInput.addEventListener('input', function () {
 lookupBtn.addEventListener('click', () => fetchPlaces(placeInput.value, true));
 
 document.addEventListener('click', function (e) {
+    if (!document.contains(placeInput)) return;
     if (!e.target.closest('#placeSuggestions') && e.target !== placeInput) {
         suggBox.classList.add('d-none');
     }

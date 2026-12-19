@@ -13,7 +13,7 @@
                 </div>
             </div>
             <div class="pro-card-body">
-                <form method="post">
+                <form method="post" action="{% url 'behavioral_finance' %}">
                     {% csrf_token %}
 
                     {% for field in form %}
@@ -82,7 +82,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script data-spa-exec="true">
 const behData = {{ behavioral_chart_json|safe }};
 new Chart(document.getElementById('behRadar'), {
     type: 'radar',

@@ -49,7 +49,7 @@
         </div>
     </div>
     <div class="pro-card-body">
-        <form method="post" class="row g-3 align-items-end">
+        <form method="post" action="{% url 'stock_recommendations' %}" class="row g-3 align-items-end">
             {% csrf_token %}
             <input type="hidden" name="action" value="generate">
             <div class="col-md-3">
@@ -175,7 +175,7 @@
 
                 <!-- Persistent Status & Notes Update -->
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
-                    <form method="post" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+                    <form method="post" action="{% url 'stock_recommendations' %}" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="update_status">
                         <input type="hidden" name="rec_id" value="{{ rec.recommendation_id }}">
@@ -191,7 +191,7 @@
                             <i class="bi bi-save me-1"></i>Save Update
                         </button>
                     </form>
-                    <form method="post" onsubmit="return confirm('Remove this saved recommendation?');">
+                    <form method="post" action="{% url 'stock_recommendations' %}" data-confirm="Remove this saved recommendation?">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="delete_rec">
                         <input type="hidden" name="rec_id" value="{{ rec.recommendation_id }}">

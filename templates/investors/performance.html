@@ -84,7 +84,7 @@
                     </div>
                 </div>
 
-                <form method="post" novalidate>
+                <form method="post" action="{% url 'investment_performance' %}" novalidate>
                     {% csrf_token %}
                     {% if form.non_field_errors %}
                         <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
@@ -123,7 +123,7 @@
         <div class="pro-card h-100">
             <div class="pro-card-header">
                 <h6 class="fw-bold mb-0">Submitted Performance Records</h6>
-                <a href="{% url 'download_performance_csv' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i> Export CSV</a>
+                <a href="{% url 'download_performance_csv' %}" data-no-spa="true" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i> Export CSV</a>
             </div>
             <div class="pro-card-body p-0">
                 <div class="table-responsive">
@@ -176,8 +176,8 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
-function calcROI() {
+<script data-spa-exec="true">
+window.calcROI = function () {
     const cap = parseFloat(document.getElementById('initCap').value);
     const end = parseFloat(document.getElementById('endVal').value);
     if (!cap || isNaN(end)) return;

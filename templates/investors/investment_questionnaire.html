@@ -13,7 +13,7 @@
                 </div>
             </div>
             <div class="pro-card-body">
-                <form method="post" novalidate>
+                <form method="post" action="{% url 'investment_questionnaire' %}" novalidate>
                     {% csrf_token %}
                     <div class="row g-3">
                         <div class="col-md-6">

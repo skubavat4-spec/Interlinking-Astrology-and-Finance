@@ -84,7 +84,7 @@
                     {% endfor %}
                 {% endif %}
 
-                <form method="post" autocomplete="on" data-enter-nav="true" novalidate>
+                <form method="post" action="{% url 'login' %}" autocomplete="on" data-enter-nav="true" novalidate>
                     {% csrf_token %}
                     {% if next %}
                         <input type="hidden" name="next" value="{{ next }}">

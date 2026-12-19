@@ -10,26 +10,47 @@
     --astro-muted: #64748b;
 }
 
+html {
+    overflow-x: clip;
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--astro-bg);
     color: var(--astro-text);
-    overflow-x: hidden;
+    overflow-x: clip;
+    margin: 0;
 }
 
 /* Sidebar */
 .sidebar-shell {
     width: 278px;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     background: linear-gradient(180deg, #0b1120 0%, #17153b 65%, #1e1b4b 100%);
     color: #e2e8f0;
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 1030;
+    z-index: 1040;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
     border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 1035;
+}
+
+.sidebar-backdrop.show {
+    display: block;
 }
 
 .sidebar-brand {
@@ -54,7 +75,9 @@ body {
 .sidebar-nav {
     padding: 0.75rem 0.75rem 1.5rem;
     overflow-y: auto;
-    flex: 1;
+    overscroll-behavior: contain;
+    min-height: 0;
+    flex: 1 1 auto;
 }
 
 .nav-section-label {
@@ -117,12 +140,14 @@ body {
 .main-workspace {
     margin-left: 278px;
     min-height: 100vh;
+    min-height: 100dvh;
+    min-width: 0;
     display: flex;
     flex-direction: column;
 }
 
 .topbar-shell {
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--astro-border);
     padding: 0.85rem 1.75rem;
@@ -132,8 +157,28 @@ body {
 }
 
 .content-shell {
-    padding: 1.5rem 1.75rem 2.5rem;
-    flex: 1;
+    padding: 1.5rem 1.75rem 3rem;
+    min-width: 0;
+    flex: 1 0 auto;
+}
+
+/* SPA Loading Bar */
+.spa-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: linear-gradient(90deg, #4f46e5, #f59e0b);
+    z-index: 2000;
+    transition: width 0.22s ease, opacity 0.2s ease;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.spa-progress-bar.active {
+    opacity: 1;
+    width: 78%;
 }
 
 /* Cards & KPIs */
