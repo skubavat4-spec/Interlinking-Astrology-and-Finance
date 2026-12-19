@@ -73,24 +73,21 @@
                     class="sidebar-link {% if active_section == 'investment_q' %}active{% endif %}">
                     <span class="nav-num">05</span>
                     <span>Investment Questionnaire</span>
-                    {% if nav_status.investment_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{%
-                    endif %}
+                    {% if nav_status.investment_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
                 </a>
 
                 <a href="{% url 'behavioral_finance' %}"
                     class="sidebar-link {% if active_section == 'behavioral' %}active{% endif %}">
                     <span class="nav-num">06</span>
                     <span>Behavioral Finance</span>
-                    {% if nav_status.behavioral_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{%
-                    endif %}
+                    {% if nav_status.behavioral_q %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
                 </a>
 
                 <a href="{% url 'investment_performance' %}"
                     class="sidebar-link {% if active_section == 'performance' %}active{% endif %}">
                     <span class="nav-num">07</span>
                     <span>Investment Performance</span>
-                    {% if nav_status.performance %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{%
-                    endif %}
+                    {% if nav_status.performance %}<i class="bi bi-check-circle-fill text-success nav-check"></i>{% endif %}
                 </a>
 
                 <a href="{% url 'my_research_results' %}"
