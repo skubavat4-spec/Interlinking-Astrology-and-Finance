@@ -101,10 +101,54 @@
                 {% endif %}
 
                 {% if request.user.role == 'admin' %}
-                <div class="nav-section-label mt-2">Researcher Admin</div>
+                <div class="nav-section-label mt-2">Admin Dashboard (10 Modules)</div>
+
+                <a href="{% url 'admin_home' %}" class="sidebar-link {% if active_section == 'admin_home' %}active{% endif %}">
+                    <span class="nav-num">01</span>
+                    <span>Admin Home</span>
+                </a>
+                <a href="{% url 'admin_daily_schedule' %}" class="sidebar-link {% if active_section == 'admin_daily' %}active{% endif %}">
+                    <span class="nav-num">02</span>
+                    <span>Daily Schedule</span>
+                </a>
+                <a href="{% url 'admin_monthly_schedule' %}" class="sidebar-link {% if active_section == 'admin_monthly' %}active{% endif %}">
+                    <span class="nav-num">03</span>
+                    <span>Monthly Schedule</span>
+                </a>
+                <a href="{% url 'admin_yearly_schedule' %}" class="sidebar-link {% if active_section == 'admin_yearly' %}active{% endif %}">
+                    <span class="nav-num">04</span>
+                    <span>Yearly Schedule</span>
+                </a>
+                <a href="{% url 'admin_appointments' %}" class="sidebar-link {% if active_section == 'admin_appointments' %}active{% endif %}">
+                    <span class="nav-num">05</span>
+                    <span>Appointments</span>
+                </a>
+                <a href="{% url 'admin_add_schedule' %}" class="sidebar-link {% if active_section == 'admin_add_schedule' %}active{% endif %}">
+                    <span class="nav-num">06</span>
+                    <span>Add New Schedule</span>
+                </a>
+                <a href="{% url 'admin_reminders' %}" class="sidebar-link {% if active_section == 'admin_reminders' %}active{% endif %}">
+                    <span class="nav-num">07</span>
+                    <span>Reminders &amp; Alerts</span>
+                    {% if unread_reminders_count %}<span class="badge bg-warning text-dark rounded-pill ms-auto">{{ unread_reminders_count }}</span>{% endif %}
+                </a>
+                <a href="{% url 'admin_calendar_view' %}" class="sidebar-link {% if active_section == 'admin_calendar' %}active{% endif %}">
+                    <span class="nav-num">08</span>
+                    <span>Calendar View</span>
+                </a>
+                <a href="{% url 'admin_reports_history' %}" class="sidebar-link {% if active_section == 'admin_reports' %}active{% endif %}">
+                    <span class="nav-num">09</span>
+                    <span>Reports &amp; History</span>
+                </a>
+                <a href="{% url 'admin_profile_settings' %}" class="sidebar-link {% if active_section == 'admin_profile' %}active{% endif %}">
+                    <span class="nav-num">10</span>
+                    <span>Profile &amp; Settings</span>
+                </a>
+
+                <div class="nav-section-label mt-2">Research Database</div>
                 <a href="{% url 'research_overview' %}" class="sidebar-link {% if active_section == 'research_admin' %}active{% endif %}">
                     <span class="nav-num">DB</span>
-                    <span>19-Table Overview</span>
+                    <span>Database Overview</span>
                 </a>
                 {% endif %}
             </nav>
@@ -149,9 +193,9 @@
                         <i class="bi bi-person-circle me-1 text-primary"></i>{{ request.user.username }}
                     </a>
                     {% else %}
-                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
-                        <i class="bi bi-person-circle me-1 text-primary"></i>{{ request.user.username }}
-                    </span>
+                    <a href="{% url 'admin_profile_settings' %}" class="badge bg-light text-dark border px-3 py-2 rounded-pill text-decoration-none">
+                        <i class="bi bi-person-badge me-1 text-primary"></i>{{ request.user.username }}
+                    </a>
                     {% endif %}
                     <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
                         <i class="bi bi-box-arrow-right me-1"></i>Logout

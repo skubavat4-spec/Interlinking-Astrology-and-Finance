@@ -117,7 +117,7 @@ else:
             'USER': os.environ.get('MYSQL_USER', 'root'),
             'PASSWORD': os.environ.get('MYSQL_PASSWORD', ''),
             'HOST': os.environ.get('MYSQL_HOST', '127.0.0.1'),
-            'PORT': os.environ.get('MYSQL_PORT', '3306'),
+            'PORT': os.environ.get('e MYSQL_PORT', '3306'),
             'CONN_MAX_AGE': 600,
             'OPTIONS': _mysql_options(),
         }

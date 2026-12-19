@@ -1,0 +1,103 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}09. Reports & History | AstroFinance{% endblock %}
+{% block page_title %}09. Reports &amp; History{% endblock %}
+
+{% block content %}
+<!-- Date-wise Search & Scope Filter + PDF/Excel Exports -->
+<div class="pro-card mb-4">
+    <div class="pro-card-body">
+        <form method="get" action="{% url 'admin_reports_history' %}" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Report Scope</label>
+                <select name="scope" class="form-select form-select-sm">
+                    <option value="all" {% if scope == 'all' %}selected{% endif %}>All History</option>
+                    <option value="daily" {% if scope == 'daily' %}selected{% endif %}>Daily Report</option>
+                    <option value="monthly" {% if scope == 'monthly' %}selected{% endif %}>Monthly Report</option>
+                    <option value="yearly" {% if scope == 'yearly' %}selected{% endif %}>Yearly Report</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">From Date</label>
+                <input type="date" name="from_date" class="form-control form-control-sm" value="{{ from_date }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">To Date</label>
+                <input type="date" name="to_date" class="form-control form-control-sm" value="{{ to_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Keyword Search</label>
+                <input type="text" name="q" class="form-control form-control-sm" value="{{ q }}" placeholder="Title, client, category...">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary fw-semibold flex-grow-1">Search</button>
+                <a href="{% url 'admin_export_pdf' %}?scope={{ scope }}&from_date={{ from_date }}&to_date={{ to_date }}&q={{ q }}" data-no-spa="true" class="btn btn-sm btn-outline-danger fw-semibold" title="Export PDF">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                </a>
+                <a href="{% url 'admin_export_excel' %}?scope={{ scope }}&from_date={{ from_date }}&to_date={{ to_date }}&q={{ q }}" data-no-spa="true" class="btn btn-sm btn-outline-success fw-semibold" title="Export Excel">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Summary KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="small text-muted fw-semibold">Filtered Schedules</div><h3 class="fw-bold mt-1 mb-0">{{ schedules|length }}</h3></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="small text-muted fw-semibold">Pending Tasks</div><h3 class="fw-bold mt-1 mb-0 text-warning">{{ pending_tasks|length }}</h3></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="small text-muted fw-semibold">Completed Appointments</div><h3 class="fw-bold mt-1 mb-0 text-success">{{ completed_appts|length }}</h3></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="small text-muted fw-semibold">Cancelled Appointments</div><h3 class="fw-bold mt-1 mb-0 text-danger">{{ cancelled_appts|length }}</h3></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header"><h6 class="fw-bold mb-0"><i class="bi bi-list-task me-1 text-primary"></i> Schedule History &amp; Pending Tasks</h6></div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-modern mb-0">
+                        <thead><tr><th>Date</th><th>Time</th><th>Title</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for s in schedules %}
+                            <tr>
+                                <td class="small text-nowrap">{{ s.schedule_date|date:"d M Y" }}</td>
+                                <td class="small text-nowrap">{{ s.start_time|time:"h:i A" }}</td>
+                                <td><div class="fw-semibold">{{ s.title }}</div><small class="text-muted">{{ s.category }}</small></td>
+                                <td><span class="badge {% if s.status == 'Completed' %}badge-soft-emerald{% else %}badge-soft-amber{% endif %}">{{ s.status }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No schedule records match your filter.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header"><h6 class="fw-bold mb-0"><i class="bi bi-calendar-check me-1 text-success"></i> Appointment History</h6></div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-modern mb-0">
+                        <thead><tr><th>Date</th><th>Title</th><th>Client / Person</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for a in appointments %}
+                            <tr>
+                                <td class="small text-nowrap">{{ a.appointment_date|date:"d M Y" }}</td>
+                                <td class="fw-semibold">{{ a.title }}</td>
+                                <td class="small">{{ a.person_name }}</td>
+                                <td><span class="badge {% if a.status == 'Completed' %}badge-soft-emerald{% elif a.status == 'Cancelled' %}badge-soft-rose{% else %}badge-soft-indigo{% endif %}">{{ a.status }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No appointments match your filter.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}04. Yearly Schedule Management | AstroFinance{% endblock %}
+{% block page_title %}04. Yearly Schedule Management ({{ year }}){% endblock %}
+
+{% block content %}
+<div class="pro-card mb-4">
+    <div class="pro-card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-calendar-range me-2 text-primary"></i>Annual Planning &mdash; {{ year }}</h5>
+        <form method="get" action="{% url 'admin_yearly_schedule' %}" class="d-flex align-items-center gap-2">
+            <select name="year" class="form-select form-select-sm" style="width: auto;">
+                {% for y in years_list %}
+                    <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary fw-semibold">Switch Year</button>
+        </form>
+    </div>
+</div>
+
+<!-- January to December 12-Month Grid -->
+<div class="row g-3 mb-4">
+    {% for m in months_grid %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="pro-card h-100">
+            <div class="pro-card-header py-2">
+                <a href="{% url 'admin_monthly_schedule' %}?year={{ year }}&month={{ m.num }}" class="fw-bold text-decoration-none text-dark">{{ m.name }}</a>
+                <span class="badge badge-soft-indigo">{{ m.count }}</span>
+            </div>
+            <div class="pro-card-body py-2 small">
+                {% for item in m.items %}
+                    <div class="text-truncate py-1 border-bottom">
+                        <span class="fw-semibold text-primary">{{ item.schedule_date|date:"d" }}:</span> {{ item.title }}
+                    </div>
+                {% empty %}
+                    <div class="text-muted py-2">No events</div>
+                {% endfor %}
+                <div class="mt-2 text-end">
+                    <a href="{% url 'admin_monthly_schedule' %}?year={{ year }}&month={{ m.num }}" class="small text-decoration-none fw-semibold">Open Month &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Yearly Goal / Holiday / Annual Meeting / Important Event -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="pro-card">
+            <div class="pro-card-header"><h6 class="fw-bold mb-0"><i class="bi bi-flag me-1 text-warning"></i> Add Yearly Milestone / Goal / Holiday</h6></div>
+            <div class="pro-card-body">
+                <form method="post" action="{% url 'admin_yearly_schedule' %}?year={{ year }}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add">
+                    <div class="row g-2">
+                        <div class="col-12"><label class="form-label small fw-semibold">Title</label>{{ form.title }}</div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Date</label>{{ form.schedule_date }}</div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Category</label>{{ form.category }}</div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Start Time</label>{{ form.start_time }}</div>
+                        <div class="col-6"><label class="form-label small fw-semibold">End Time</label>{{ form.end_time }}</div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Priority</label>{{ form.priority }}</div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Status</label>{{ form.status }}</div>
+                        <div class="col-12"><label class="form-label small fw-semibold">Description</label>{{ form.description }}</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold mt-3" style="background:#4f46e5;border-color:#4f46e5;">Save Yearly Item</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header"><h6 class="fw-bold mb-0"><i class="bi bi-stars me-1 text-primary"></i> Yearly Overview: Goals, Holidays, Meetings &amp; Events</h6></div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern mb-0">
+                        <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                            {% for item in important_dates %}
+                            <tr>
+                                <td class="small text-nowrap">{{ item.schedule_date|date:"d M Y" }}</td>
+                                <td class="fw-semibold">{{ item.title }}</td>
+                                <td><span class="badge badge-soft-amber">{{ item.category }}</span></td>
+                                <td><span class="badge {% if item.status == 'Completed' %}badge-soft-emerald{% else %}badge-soft-indigo{% endif %}">{{ item.status }}</span></td>
+                                <td>
+                                    <form method="post" action="{% url 'admin_yearly_schedule' %}?year={{ year }}" data-confirm="Delete this yearly milestone?">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="schedule_id" value="{{ item.schedule_id }}">
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">No yearly goals, holidays, or annual meetings added for {{ year }} yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

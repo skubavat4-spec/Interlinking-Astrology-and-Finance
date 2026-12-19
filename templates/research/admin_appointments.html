@@ -1,0 +1,150 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}05. Appointment Management | AstroFinance{% endblock %}
+{% block page_title %}05. Appointment Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Add / Edit Appointment Form -->
+    <div class="col-lg-5">
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-calendar-plus me-1 text-primary"></i>
+                    {% if edit_instance %}Edit Appointment{% else %}Schedule New Appointment{% endif %}
+                </h6>
+                {% if edit_instance %}
+                    <a href="{% url 'admin_appointments' %}" class="btn btn-sm btn-outline-secondary">Cancel Edit</a>
+                {% endif %}
+            </div>
+            <div class="pro-card-body">
+                <form method="post" action="{% url 'admin_appointments' %}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save">
+                    {% if edit_instance %}
+                        <input type="hidden" name="appointment_id" value="{{ edit_instance.appointment_id }}">
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Appointment Title</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Person / Client Name</label>
+                            {{ form.person_name }}
+                            {% if form.person_name.errors %}<div class="text-danger small">{{ form.person_name.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Date</label>
+                            {{ form.appointment_date }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Start Time</label>
+                            {{ form.start_time }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">End Time</label>
+                            {{ form.end_time }}
+                            {% if form.end_time.errors %}<div class="text-danger small">{{ form.end_time.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Meeting Type</label>
+                            {{ form.meeting_type }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Appointment Status</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Meeting Location / Link</label>
+                            {{ form.location }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Contact Details</label>
+                            {{ form.contact_details }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Notes</label>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold mt-3" style="background:#4f46e5;border-color:#4f46e5;">
+                        <i class="bi bi-check2-circle me-1"></i> {% if edit_instance %}Update Appointment{% else %}Save Appointment{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointments List -->
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header flex-wrap">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-people me-1 text-success"></i> Meetings &amp; Appointments</h6>
+                    <small class="text-muted">{{ appointments|length }} record(s)</small>
+                </div>
+                <form method="get" action="{% url 'admin_appointments' %}" class="d-flex gap-2">
+                    <select name="status" class="form-select form-select-sm" onchange="this.form.requestSubmit()">
+                        <option value="">All Statuses</option>
+                        {% for st in status_choices %}
+                            <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-modern mb-0">
+                        <thead>
+                            <tr><th>Date &amp; Time</th><th>Appointment &amp; Client</th><th>Type / Location</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for a in appointments %}
+                            <tr>
+                                <td class="small text-nowrap">
+                                    <div class="fw-semibold">{{ a.appointment_date|date:"d M Y" }}</div>
+                                    <small class="text-muted">{{ a.start_time|time:"h:i A" }} &ndash; {{ a.end_time|time:"h:i A" }}</small>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ a.title }}</div>
+                                    <small class="text-muted">{{ a.person_name }}{% if a.contact_details %} · {{ a.contact_details }}{% endif %}</small>
+                                    {% if a.notes %}<div class="small text-muted">{{ a.notes }}</div>{% endif %}
+                                </td>
+                                <td class="small">
+                                    <div>{{ a.meeting_type }}</div>
+                                    <small class="text-muted">{{ a.location|default:"-" }}</small>
+                                </td>
+                                <td>
+                                    <form method="post" action="{% url 'admin_appointments' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="quick_status">
+                                        <input type="hidden" name="appointment_id" value="{{ a.appointment_id }}">
+                                        <select name="new_status" class="form-select form-select-sm" style="width: auto;" onchange="this.form.requestSubmit()">
+                                            {% for st in status_choices %}
+                                                <option value="{{ st }}" {% if a.status == st %}selected{% endif %}>{{ st }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </form>
+                                </td>
+                                <td class="text-nowrap">
+                                    <a href="{% url 'admin_appointments' %}?edit={{ a.appointment_id }}" class="btn btn-sm btn-outline-primary py-0 px-2"><i class="bi bi-pencil"></i></a>
+                                    <form method="post" action="{% url 'admin_appointments' %}" class="d-inline" data-confirm="Delete this appointment?">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="appointment_id" value="{{ a.appointment_id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">No appointments found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

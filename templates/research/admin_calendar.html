@@ -1,0 +1,140 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}08. Calendar View | AstroFinance{% endblock %}
+{% block page_title %}08. Unified Calendar View{% endblock %}
+
+{% block content %}
+<!-- Mode Switcher & Date Picker -->
+<div class="pro-card mb-4">
+    <div class="pro-card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="btn-group" role="group">
+            <a href="{% url 'admin_calendar_view' %}?mode=daily&date={{ ref_date|date:'Y-m-d' }}" class="btn btn-sm {% if mode == 'daily' %}btn-primary{% else %}btn-outline-primary{% endif %}">Daily (Time-wise)</a>
+            <a href="{% url 'admin_calendar_view' %}?mode=weekly&date={{ ref_date|date:'Y-m-d' }}" class="btn btn-sm {% if mode == 'weekly' %}btn-primary{% else %}btn-outline-primary{% endif %}">Weekly</a>
+            <a href="{% url 'admin_calendar_view' %}?mode=monthly&date={{ ref_date|date:'Y-m-d' }}" class="btn btn-sm {% if mode == 'monthly' %}btn-primary{% else %}btn-outline-primary{% endif %}">Monthly</a>
+            <a href="{% url 'admin_calendar_view' %}?mode=yearly&date={{ ref_date|date:'Y-m-d' }}" class="btn btn-sm {% if mode == 'yearly' %}btn-primary{% else %}btn-outline-primary{% endif %}">Yearly</a>
+        </div>
+        <form method="get" action="{% url 'admin_calendar_view' %}" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="mode" value="{{ mode }}">
+            <input type="date" name="date" class="form-control form-control-sm" value="{{ ref_date|date:'Y-m-d' }}">
+            <button type="submit" class="btn btn-sm btn-dark fw-semibold">Jump to Date</button>
+        </form>
+    </div>
+</div>
+
+{% if mode == 'daily' %}
+<div class="pro-card">
+    <div class="pro-card-header">
+        <h6 class="fw-bold mb-0"><i class="bi bi-clock me-1 text-primary"></i> Time-Wise Schedule &mdash; {{ ref_date|date:"l, d M Y" }}</h6>
+        <a href="{% url 'admin_daily_schedule' %}?date={{ ref_date|date:'Y-m-d' }}" class="btn btn-sm btn-outline-primary">Edit Day</a>
+    </div>
+    <div class="pro-card-body p-0">
+        <table class="table table-bordered mb-0">
+            <thead class="table-light"><tr><th style="width: 120px;">Hour</th><th>Schedules &amp; Appointments</th></tr></thead>
+            <tbody>
+                {% for slot in time_slots %}
+                <tr>
+                    <td class="fw-semibold small bg-light">{{ slot.label }}</td>
+                    <td>
+                        {% for s in slot.schedules %}
+                            <span class="badge badge-soft-indigo me-1 mb-1 p-2">{{ s.start_time|time:"h:i A" }}–{{ s.end_time|time:"h:i A" }} · {{ s.title }} ({{ s.status }})</span>
+                        {% endfor %}
+                        {% for a in slot.appointments %}
+                            <span class="badge badge-soft-emerald me-1 mb-1 p-2"><i class="bi bi-person me-1"></i>{{ a.start_time|time:"h:i A" }} · {{ a.title }} ({{ a.person_name }})</span>
+                        {% endfor %}
+                        {% if not slot.schedules and not slot.appointments %}
+                            <span class="text-muted small">&mdash;</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% elif mode == 'weekly' %}
+<div class="pro-card">
+    <div class="pro-card-header">
+        <h6 class="fw-bold mb-0"><i class="bi bi-calendar-week me-1 text-primary"></i> Weekly Calendar ({{ week_start|date:"d M" }} &ndash; {{ week_end|date:"d M Y" }})</h6>
+    </div>
+    <div class="pro-card-body">
+        <div class="row g-3">
+            {% for d in week_days %}
+            <div class="col-md-6 col-xl">
+                <div class="p-3 rounded-3 border h-100 {% if d.is_today %}border-primary bg-primary bg-opacity-10{% else %}bg-light{% endif %}">
+                    <div class="fw-bold small mb-2">
+                        <a href="{% url 'admin_calendar_view' %}?mode=daily&date={{ d.date|date:'Y-m-d' }}" class="text-decoration-none text-dark">
+                            {{ d.date|date:"D, d M" }}
+                        </a>
+                    </div>
+                    {% for s in d.schedules %}
+                        <div class="p-2 rounded bg-white border mb-1 small">
+                            <div class="fw-semibold text-primary">{{ s.start_time|time:"h:i A" }}</div>
+                            <div>{{ s.title }}</div>
+                        </div>
+                    {% endfor %}
+                    {% for a in d.appointments %}
+                        <div class="p-2 rounded bg-success bg-opacity-10 border border-success border-opacity-25 mb-1 small">
+                            <div class="fw-semibold text-success">{{ a.start_time|time:"h:i A" }} · Appt</div>
+                            <div>{{ a.title }}</div>
+                        </div>
+                    {% endfor %}
+                    {% if not d.schedules and not d.appointments %}
+                        <div class="text-muted small">Free day</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% elif mode == 'monthly' %}
+<div class="pro-card">
+    <div class="pro-card-header">
+        <h6 class="fw-bold mb-0"><i class="bi bi-calendar-month me-1 text-primary"></i> Monthly Calendar &mdash; {{ month_name }} {{ ref_date.year }}</h6>
+    </div>
+    <div class="pro-card-body p-2 p-md-3">
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0" style="table-layout: fixed;">
+                <thead class="table-light text-center small"><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
+                <tbody>
+                    {% for week in month_weeks %}
+                    <tr>
+                        {% for cell in week %}
+                        <td style="height: 100px; vertical-align: top; {% if cell and cell.is_today %}background:#fffbeb;{% endif %}">
+                            {% if cell %}
+                                <a href="{% url 'admin_calendar_view' %}?mode=daily&date={{ cell.date|date:'Y-m-d' }}" class="fw-bold small text-decoration-none">{{ cell.day }}</a>
+                                {% for s in cell.schedules|slice:":2" %}
+                                    <div class="small text-truncate bg-primary bg-opacity-10 text-primary px-1 rounded mt-1" style="font-size: 0.7rem;">{{ s.title }}</div>
+                                {% endfor %}
+                                {% for a in cell.appointments|slice:":2" %}
+                                    <div class="small text-truncate bg-success bg-opacity-10 text-success px-1 rounded mt-1" style="font-size: 0.7rem;">{{ a.title }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="row g-3">
+    {% for ym in year_months %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">{{ ym.name }}</h6>
+                <a href="{% url 'admin_monthly_schedule' %}?year={{ ref_date.year }}&month={{ ym.num }}" class="small text-decoration-none">Open &rarr;</a>
+            </div>
+            <div class="small text-muted">Schedules: <strong class="text-primary">{{ ym.sched_count }}</strong></div>
+            <div class="small text-muted">Appointments: <strong class="text-success">{{ ym.appt_count }}</strong></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

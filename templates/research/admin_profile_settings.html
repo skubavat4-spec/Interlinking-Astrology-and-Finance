@@ -1,0 +1,111 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}10. Admin Profile & Settings | AstroFinance{% endblock %}
+{% block page_title %}10. Admin Profile &amp; Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Admin Profile Card + Logout -->
+    <div class="col-lg-4">
+        <div class="pro-card h-100">
+            <div class="pro-card-body text-center py-4">
+                <div class="brand-mark mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.6rem;">
+                    {{ request.user.username|slice:":1"|upper }}
+                </div>
+                <h5 class="fw-bold mb-1">{{ admin_prefs.full_name|default:request.user.username }}</h5>
+                <div class="text-muted small mb-2">{{ request.user.email }}</div>
+                <span class="badge badge-soft-indigo px-3 py-2 rounded-pill mb-3">{{ admin_prefs.designation }}</span>
+
+                <div class="border-top pt-3 text-start small">
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted">Username</span>
+                        <strong>{{ request.user.username }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted">Date Format</span>
+                        <strong>{{ admin_prefs.date_format }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted">Time Format</span>
+                        <strong>{{ admin_prefs.get_time_format_display }}</strong>
+                    </div>
+                </div>
+
+                <div class="border-top pt-3 mt-3 d-grid">
+                    <a href="{% url 'logout' %}" class="btn btn-danger fw-semibold">
+                        <i class="bi bi-box-arrow-right me-1"></i> Logout from Admin Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile, Date/Time Format, Reminder & Notification Settings -->
+    <div class="col-lg-8">
+        <div class="pro-card mb-4">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-sliders me-1 text-primary"></i> Admin Profile, Format &amp; Notification Settings</h6>
+            </div>
+            <div class="pro-card-body">
+                <form method="post" action="{% url 'admin_profile_settings' %}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_profile">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label small fw-semibold">Username</label>{{ profile_form.username }}{% if profile_form.username.errors %}<div class="text-danger small">{{ profile_form.username.errors }}</div>{% endif %}</div>
+                        <div class="col-md-6"><label class="form-label small fw-semibold">Email</label>{{ profile_form.email }}{% if profile_form.email.errors %}<div class="text-danger small">{{ profile_form.email.errors }}</div>{% endif %}</div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Full Name</label>{{ profile_form.full_name }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Phone</label>{{ profile_form.phone }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Designation</label>{{ profile_form.designation }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Date Format</label>{{ profile_form.date_format }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Time Format (12/24h)</label>{{ profile_form.time_format }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Default Reminder (mins)</label>{{ profile_form.default_reminder_minutes }}</div>
+                    </div>
+
+                    <div class="row g-2 mt-3 p-3 rounded-3 bg-light border">
+                        <div class="col-md-4 form-check">
+                            {{ profile_form.enable_schedule_reminders }}
+                            <label class="form-check-label small fw-semibold" for="{{ profile_form.enable_schedule_reminders.id_for_label }}">Schedule Reminders</label>
+                        </div>
+                        <div class="col-md-4 form-check">
+                            {{ profile_form.enable_appointment_reminders }}
+                            <label class="form-check-label small fw-semibold" for="{{ profile_form.enable_appointment_reminders.id_for_label }}">Appointment Reminders</label>
+                        </div>
+                        <div class="col-md-4 form-check">
+                            {{ profile_form.enable_missed_alerts }}
+                            <label class="form-check-label small fw-semibold" for="{{ profile_form.enable_missed_alerts.id_for_label }}">Missed Alerts</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary fw-semibold mt-3 px-4" style="background:#4f46e5;border-color:#4f46e5;">
+                        <i class="bi bi-check2-circle me-1"></i> Save Admin Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="pro-card">
+            <div class="pro-card-header"><h6 class="fw-bold mb-0"><i class="bi bi-key me-1 text-warning"></i> Change Password</h6></div>
+            <div class="pro-card-body">
+                <form method="post" action="{% url 'admin_profile_settings' %}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="change_password">
+                    {% if pw_form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ pw_form.non_field_errors }}</div>{% endif %}
+                    <div class="row g-3">
+                        {% for field in pw_form %}
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" for="id_admpw_{{ field.name }}">{{ field.label }}</label>
+                            <div class="input-group">
+                                <input type="password" name="{{ field.name }}" id="id_admpw_{{ field.name }}" class="form-control" required>
+                                <button class="btn btn-outline-secondary" type="button" data-pw-toggle="id_admpw_{{ field.name }}"><i class="bi bi-eye"></i></button>
+                            </div>
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-outline-dark fw-semibold mt-3">Update Admin Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

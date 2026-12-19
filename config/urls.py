@@ -3,6 +3,7 @@ from django.urls import include, path
 
 from accounts.views import login_view, register_view
 from investors import views as investor_views
+from research import admin_dashboard_views as admin_views
 from research.views import research_overview
 
 SPA_DASHBOARD_VIEWS = {
@@ -19,13 +20,28 @@ SPA_DASHBOARD_VIEWS = {
     'settings_consent': investor_views.settings_consent,
 }
 
+SPA_ADMIN_VIEWS = {
+    'admin_home': admin_views.admin_home,
+    'admin_daily_schedule': admin_views.admin_daily_schedule,
+    'admin_monthly_schedule': admin_views.admin_monthly_schedule,
+    'admin_yearly_schedule': admin_views.admin_yearly_schedule,
+    'admin_appointments': admin_views.admin_appointments,
+    'admin_add_schedule': admin_views.admin_add_schedule,
+    'admin_reminders': admin_views.admin_reminders,
+    'admin_calendar_view': admin_views.admin_calendar_view,
+    'admin_reports_history': admin_views.admin_reports_history,
+    'admin_profile_settings': admin_views.admin_profile_settings,
+    'research_overview': research_overview,
+}
+
 
 def root_spa_view(request):
     """Single-URL entry point so the entire portal operates cleanly under '/'."""
     if request.user.is_authenticated:
-        if request.user.role == 'admin' and not getattr(request.user, 'investor_id', None):
-            return research_overview(request)
         active = request.session.get('spa_active_view')
+        if request.user.role == 'admin' and not getattr(request.user, 'investor_id', None):
+            view_fn = SPA_ADMIN_VIEWS.get(active, admin_views.admin_home)
+            return view_fn(request)
         view_fn = SPA_DASHBOARD_VIEWS.get(active, investor_views.investor_home)
         return view_fn(request)
 

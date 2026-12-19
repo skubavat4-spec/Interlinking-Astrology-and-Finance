@@ -1,0 +1,260 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}01. Admin Dashboard Home | AstroFinance{% endblock %}
+{% block page_title %}01. Admin Dashboard Home{% endblock %}
+
+{% block content %}
+<!-- Hero Banner with Live Date & Time + Quick Action Buttons -->
+<div class="hero-banner mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-7">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge bg-warning text-dark fw-semibold px-3 py-1 rounded-pill">
+                    <i class="bi bi-shield-check me-1"></i> Admin Command Center
+                </span>
+                <span class="badge bg-light text-dark rounded-pill px-3 py-1">
+                    <i class="bi bi-calendar3 me-1 text-primary"></i> {{ today_date|date:"l, d M Y" }}
+                </span>
+                <span class="badge bg-success bg-opacity-75 rounded-pill px-3 py-1" id="adminLiveClock">
+                    <i class="bi bi-clock me-1"></i> {{ now_ist|date:"h:i:s A" }} IST
+                </span>
+            </div>
+            <h3 class="fw-bold mb-1">Welcome, {{ admin_prefs.full_name|default:request.user.username }}</h3>
+            <p class="text-white-50 mb-0 small">
+                Manage your daily, monthly &amp; yearly schedules, client appointments, reminders, calendar views, and PDF/Excel reports from one unified workspace.
+            </p>
+        </div>
+        <div class="col-lg-5 text-lg-end">
+            <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                <a href="{% url 'admin_add_schedule' %}" class="btn btn-warning fw-semibold text-dark px-3 py-2 rounded-3">
+                    <i class="bi bi-plus-circle me-1"></i> Quick Add Schedule
+                </a>
+                <a href="{% url 'admin_appointments' %}" class="btn btn-light fw-semibold px-3 py-2 rounded-3">
+                    <i class="bi bi-calendar-plus me-1 text-primary"></i> Quick Add Appointment
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4 KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-semibold">Today's Schedule</div>
+                    <h3 class="fw-bold mt-1 mb-1 text-primary">{{ todays_schedules|length }}</h3>
+                    <small class="text-muted">Total tasks: {{ total_schedules_count }}</small>
+                </div>
+                <span class="kpi-icon badge-soft-indigo"><i class="bi bi-list-task"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-semibold">Today's Appointments</div>
+                    <h3 class="fw-bold mt-1 mb-1">{{ todays_appointments|length }}</h3>
+                    <small class="text-muted">Upcoming: {{ upcoming_appointments|length }}</small>
+                </div>
+                <span class="kpi-icon badge-soft-amber"><i class="bi bi-people"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-semibold">Completed Tasks</div>
+                    <h3 class="fw-bold mt-1 mb-1 text-success">{{ completed_tasks_count }}</h3>
+                    <small class="text-muted">Done &amp; closed</small>
+                </div>
+                <span class="kpi-icon badge-soft-emerald"><i class="bi bi-check2-all"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-semibold">Pending Tasks</div>
+                    <h3 class="fw-bold mt-1 mb-1 text-danger">{{ pending_tasks_count }}</h3>
+                    <small class="text-muted">Alerts: {{ unread_reminders_count }}</small>
+                </div>
+                <span class="kpi-icon badge-soft-rose"><i class="bi bi-hourglass-split"></i></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if missed_appointments %}
+<div class="alert alert-danger border-0 shadow-sm d-flex align-items-center justify-content-between gap-3 rounded-3 mb-4">
+    <div class="small">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+        <strong>Missed Appointment Alert:</strong> You have {{ missed_appointments|length }} past scheduled appointment(s) that were not marked Completed or Cancelled.
+    </div>
+    <a href="{% url 'admin_reminders' %}" class="btn btn-sm btn-danger fw-semibold text-nowrap">View Alerts</a>
+</div>
+{% endif %}
+
+<!-- Today's Schedule & Today's Appointments -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-clock me-1 text-primary"></i> Today's Schedule</h6>
+                    <small class="text-muted">{{ today_date|date:"d M Y" }}</small>
+                </div>
+                <a href="{% url 'admin_daily_schedule' %}" class="btn btn-sm btn-outline-primary">Manage Daily</a>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern mb-0">
+                        <thead>
+                            <tr><th>Time</th><th>Activity</th><th>Priority</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in todays_schedules %}
+                            <tr>
+                                <td class="text-nowrap small fw-semibold">
+                                    {% if admin_prefs.time_format == '24h' %}
+                                        {{ s.start_time|time:"H:i" }} &ndash; {{ s.end_time|time:"H:i" }}
+                                    {% else %}
+                                        {{ s.start_time|time:"h:i A" }} &ndash; {{ s.end_time|time:"h:i A" }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ s.title }}</div>
+                                    <small class="text-muted">{{ s.category }}{% if s.location %} · {{ s.location }}{% endif %}</small>
+                                </td>
+                                <td><span class="badge {% if s.priority == 'Urgent' or s.priority == 'High' %}badge-soft-rose{% else %}badge-soft-indigo{% endif %}">{{ s.priority }}</span></td>
+                                <td><span class="badge {% if s.status == 'Completed' %}badge-soft-emerald{% elif s.status == 'Cancelled' %}bg-secondary{% else %}badge-soft-amber{% endif %}">{{ s.status }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No tasks scheduled for today. <a href="{% url 'admin_add_schedule' %}">Add one now</a>.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-calendar-check me-1 text-success"></i> Today's Appointments</h6>
+                    <small class="text-muted">Scheduled meetings for today</small>
+                </div>
+                <a href="{% url 'admin_appointments' %}" class="btn btn-sm btn-outline-primary">All Appointments</a>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern mb-0">
+                        <thead>
+                            <tr><th>Time</th><th>Title &amp; Person</th><th>Type</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for a in todays_appointments %}
+                            <tr>
+                                <td class="text-nowrap small fw-semibold">
+                                    {% if admin_prefs.time_format == '24h' %}
+                                        {{ a.start_time|time:"H:i" }} &ndash; {{ a.end_time|time:"H:i" }}
+                                    {% else %}
+                                        {{ a.start_time|time:"h:i A" }} &ndash; {{ a.end_time|time:"h:i A" }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ a.title }}</div>
+                                    <small class="text-muted">{{ a.person_name }}{% if a.location %} · {{ a.location }}{% endif %}</small>
+                                </td>
+                                <td class="small">{{ a.meeting_type }}</td>
+                                <td><span class="badge {% if a.status == 'Completed' %}badge-soft-emerald{% elif a.status == 'Cancelled' %}badge-soft-rose{% else %}badge-soft-indigo{% endif %}">{{ a.status }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No appointments today.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Appointments & Active Reminders -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-calendar2-week me-1 text-primary"></i> Upcoming Appointments</h6>
+                <a href="{% url 'admin_calendar_view' %}" class="btn btn-sm btn-outline-secondary">Open Calendar</a>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern mb-0">
+                        <thead>
+                            <tr><th>Date</th><th>Time</th><th>Title</th><th>Client / Person</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for a in upcoming_appointments %}
+                            <tr>
+                                <td class="text-nowrap small">{{ a.appointment_date|date:"d M Y" }}</td>
+                                <td class="text-nowrap small">{{ a.start_time|time:"h:i A" }}</td>
+                                <td class="fw-semibold">{{ a.title }}</td>
+                                <td class="small">{{ a.person_name }}</td>
+                                <td><span class="badge badge-soft-indigo">{{ a.status }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">No upcoming appointments scheduled.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-bell me-1 text-warning"></i> Upcoming Reminders</h6>
+                <a href="{% url 'admin_reminders' %}" class="btn btn-sm btn-outline-warning text-dark">All Alerts</a>
+            </div>
+            <div class="pro-card-body">
+                {% for r in recent_reminders %}
+                <div class="p-2 px-3 rounded-3 bg-light border mb-2 small">
+                    <div class="d-flex justify-content-between">
+                        <span class="badge badge-soft-amber">{{ r.reminder_type }}</span>
+                        <span class="text-muted">{{ r.remind_at|date:"d M, h:i A" }}</span>
+                    </div>
+                    <div class="fw-semibold mt-1">{{ r.title }}</div>
+                    <div class="text-muted">{{ r.message }}</div>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No unread reminders right now.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script data-spa-exec="true">
+const clockEl = document.getElementById('adminLiveClock');
+if (clockEl) {
+    function tick() {
+        if (!document.contains(clockEl)) return;
+        const now = new Date();
+        const opts = { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+        clockEl.innerHTML = '<i class="bi bi-clock me-1"></i> ' + now.toLocaleTimeString('en-IN', opts) + ' IST';
+        setTimeout(tick, 1000);
+    }
+    setTimeout(tick, 1000);
+}
+</script>
+{% endblock %}

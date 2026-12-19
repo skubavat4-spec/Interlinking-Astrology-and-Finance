@@ -1,0 +1,123 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}07. Reminder & Notification | AstroFinance{% endblock %}
+{% block page_title %}07. Reminder &amp; Notification Center{% endblock %}
+
+{% block content %}
+{% if missed_appts %}
+<div class="pro-card border-danger mb-4">
+    <div class="pro-card-header bg-danger bg-opacity-10">
+        <h6 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i> Missed Appointment Alerts ({{ missed_appts|length }})</h6>
+        <a href="{% url 'admin_appointments' %}" class="btn btn-sm btn-outline-danger">Update Status</a>
+    </div>
+    <div class="pro-card-body p-0">
+        <table class="table table-sm table-modern mb-0">
+            <thead><tr><th>Date &amp; Time</th><th>Appointment</th><th>Person / Client</th><th>Contact</th></tr></thead>
+            <tbody>
+                {% for a in missed_appts %}
+                <tr>
+                    <td class="small text-danger fw-semibold">{{ a.appointment_date|date:"d M Y" }} · {{ a.start_time|time:"h:i A" }}</td>
+                    <td class="fw-semibold">{{ a.title }}</td>
+                    <td>{{ a.person_name }}</td>
+                    <td class="small text-muted">{{ a.contact_details|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Upcoming Schedule Reminders</div>
+            <h3 class="fw-bold mt-1 mb-0 text-primary">{{ upcoming_sched_rems|length }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Appointment Reminders</div>
+            <h3 class="fw-bold mt-1 mb-0 text-success">{{ appt_rems|length }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="small text-muted fw-semibold">Same-Day Reminders</div>
+            <h3 class="fw-bold mt-1 mb-0 text-warning">{{ same_day_rems|length }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Custom Reminder Form -->
+    <div class="col-lg-5">
+        <div class="pro-card">
+            <div class="pro-card-header"><h6 class="fw-bold mb-0"><i class="bi bi-alarm me-1 text-primary"></i> Add Custom Reminder</h6></div>
+            <div class="pro-card-body">
+                <form method="post" action="{% url 'admin_reminders' %}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create">
+                    <div class="mb-3"><label class="form-label small fw-semibold">Title</label>{{ form.title }}</div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Reminder Type</label>{{ form.reminder_type }}</div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Custom Reminder Date &amp; Time</label>{{ form.remind_at }}</div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Message / Note</label>{{ form.message }}</div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                        <i class="bi bi-bell-plus me-1"></i> Create Reminder
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Feed -->
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-bell me-1 text-warning"></i> All Reminders &amp; Notifications</h6>
+                <form method="post" action="{% url 'admin_reminders' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="mark_all_read">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Mark All Read</button>
+                </form>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern mb-0">
+                        <thead><tr><th>Type</th><th>Title &amp; Message</th><th>Remind At</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            {% for r in all_reminders %}
+                            <tr class="{% if r.is_read %}opacity-50{% endif %}">
+                                <td><span class="badge badge-soft-indigo">{{ r.reminder_type }}</span></td>
+                                <td>
+                                    <div class="fw-semibold">{{ r.title }}</div>
+                                    <small class="text-muted">{{ r.message }}</small>
+                                </td>
+                                <td class="small text-nowrap">{{ r.remind_at|date:"d M Y, h:i A" }}</td>
+                                <td class="text-nowrap">
+                                    {% if not r.is_read %}
+                                    <form method="post" action="{% url 'admin_reminders' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="mark_read">
+                                        <input type="hidden" name="reminder_id" value="{{ r.reminder_id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-success py-0 px-2" title="Mark Read"><i class="bi bi-check2"></i></button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="post" action="{% url 'admin_reminders' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="reminder_id" value="{{ r.reminder_id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No reminders yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

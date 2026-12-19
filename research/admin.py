@@ -1,5 +1,9 @@
 from django.contrib import admin
 from .models import (
+    AdminAppointment,
+    AdminPreference,
+    AdminReminder,
+    AdminSchedule,
     AstroEvent,
     DashaPeriod,
     DataSource,
@@ -31,5 +35,9 @@ for model in (
     Prediction,
     StatisticalTest,
     InvestmentRecommendation,
+    AdminSchedule,
+    AdminAppointment,
+    AdminReminder,
+    AdminPreference,
 ):
     admin.site.register(model)

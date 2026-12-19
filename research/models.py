@@ -431,3 +431,212 @@ class InvestmentRecommendation(models.Model):
 
     def __str__(self):
         return f'{self.investor.participant_code}: {self.stock_symbol} ({self.status})'
+
+
+# ==============================================================================
+# Category F: Admin 10-Module Schedule, Appointment, Reminder & Settings Tables
+# ==============================================================================
+
+class AdminSchedule(models.Model):
+    """Admin Daily, Monthly, Yearly & Recurring Schedule Tasks."""
+
+    CATEGORY_CHOICES = [
+        ('Project Work', 'Project Work'),
+        ('Meeting', 'Meeting'),
+        ('Research Work', 'Research Work'),
+        ('Important Event', 'Important Event'),
+        ('Yearly Goal', 'Yearly Goal'),
+        ('Annual Meeting', 'Annual Meeting'),
+        ('Holiday', 'Holiday'),
+        ('Personal', 'Personal'),
+        ('Other', 'Other'),
+    ]
+    PRIORITY_CHOICES = [
+        ('Low', 'Low'),
+        ('Medium', 'Medium'),
+        ('High', 'High'),
+        ('Urgent', 'Urgent'),
+    ]
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('In Progress', 'In Progress'),
+        ('Completed', 'Completed'),
+        ('Cancelled', 'Cancelled'),
+    ]
+    REPEAT_CHOICES = [
+        ('None', 'Does Not Repeat'),
+        ('Daily', 'Daily'),
+        ('Weekly', 'Weekly'),
+        ('Monthly', 'Monthly'),
+        ('Yearly', 'Yearly'),
+    ]
+    REMINDER_CHOICES = [
+        ('None', 'No Reminder'),
+        ('15_min', '15 Minutes Before'),
+        ('30_min', '30 Minutes Before'),
+        ('1_hour', '1 Hour Before'),
+        ('same_day_morning', 'Same-Day Morning (08:30 AM)'),
+        ('custom', 'Custom Date & Time'),
+    ]
+
+    schedule_id = models.AutoField(primary_key=True)
+    admin_user = models.ForeignKey(
+        'accounts.AppUser',
+        on_delete=models.CASCADE,
+        db_column='admin_user_id',
+        related_name='admin_schedules',
+    )
+    title = models.CharField(max_length=150)
+    schedule_date = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    category = models.CharField(max_length=40, choices=CATEGORY_CHOICES, default='Project Work')
+    description = models.TextField(blank=True, default='')
+    location = models.CharField(max_length=150, blank=True, default='')
+    priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='Medium')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+    repeat_option = models.CharField(max_length=20, choices=REPEAT_CHOICES, default='None')
+    reminder_option = models.CharField(max_length=30, choices=REMINDER_CHOICES, default='30_min')
+    custom_reminder_time = models.DateTimeField(null=True, blank=True)
+    is_yearly_milestone = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'admin_schedules'
+        ordering = ['schedule_date', 'start_time', '-schedule_id']
+
+    def __str__(self):
+        return f'{self.schedule_date} {self.start_time}: {self.title}'
+
+
+class AdminAppointment(models.Model):
+    """Admin Meetings & Client Appointments."""
+
+    MEETING_TYPE_CHOICES = [
+        ('In-Person', 'In-Person'),
+        ('Video Call', 'Video Call'),
+        ('Phone Call', 'Phone Call'),
+        ('Research Review', 'Research Review'),
+    ]
+    STATUS_CHOICES = [
+        ('Scheduled', 'Scheduled'),
+        ('Completed', 'Completed'),
+        ('Cancelled', 'Cancelled'),
+        ('Rescheduled', 'Rescheduled'),
+    ]
+
+    appointment_id = models.AutoField(primary_key=True)
+    admin_user = models.ForeignKey(
+        'accounts.AppUser',
+        on_delete=models.CASCADE,
+        db_column='admin_user_id',
+        related_name='admin_appointments',
+    )
+    title = models.CharField(max_length=150)
+    person_name = models.CharField(max_length=120)
+    appointment_date = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    meeting_type = models.CharField(max_length=30, choices=MEETING_TYPE_CHOICES, default='Video Call')
+    location = models.CharField(max_length=150, blank=True, default='')
+    contact_details = models.CharField(max_length=150, blank=True, default='')
+    notes = models.TextField(blank=True, default='')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Scheduled')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'admin_appointments'
+        ordering = ['appointment_date', 'start_time', '-appointment_id']
+
+    def __str__(self):
+        return f'{self.appointment_date} {self.start_time}: {self.title} ({self.person_name})'
+
+
+class AdminReminder(models.Model):
+    """Reminders & Notification Alerts for Admin Schedules & Appointments."""
+
+    TYPE_CHOICES = [
+        ('Schedule', 'Upcoming Schedule Reminder'),
+        ('Appointment', 'Appointment Reminder'),
+        ('Same-Day', 'Same-Day Reminder'),
+        ('Custom', 'Custom Reminder'),
+        ('Missed Alert', 'Missed Appointment Alert'),
+    ]
+
+    reminder_id = models.AutoField(primary_key=True)
+    admin_user = models.ForeignKey(
+        'accounts.AppUser',
+        on_delete=models.CASCADE,
+        db_column='admin_user_id',
+        related_name='admin_reminders',
+    )
+    title = models.CharField(max_length=150)
+    reminder_type = models.CharField(max_length=30, choices=TYPE_CHOICES, default='Schedule')
+    remind_at = models.DateTimeField()
+    schedule = models.ForeignKey(
+        AdminSchedule,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_column='schedule_id',
+        related_name='reminders',
+    )
+    appointment = models.ForeignKey(
+        AdminAppointment,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_column='appointment_id',
+        related_name='reminders',
+    )
+    message = models.TextField(blank=True, default='')
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'admin_reminders'
+        ordering = ['is_read', 'remind_at', '-reminder_id']
+
+    def __str__(self):
+        return f'{self.reminder_type}: {self.title}'
+
+
+class AdminPreference(models.Model):
+    """Admin Profile & Portal Display / Notification Preferences."""
+
+    DATE_FORMAT_CHOICES = [
+        ('%d-%m-%Y', 'DD-MM-YYYY (19-12-2026)'),
+        ('%Y-%m-%d', 'YYYY-MM-DD (2026-12-19)'),
+        ('%m/%d/%Y', 'MM/DD/YYYY (12/19/2026)'),
+        ('%d %b %Y', 'DD Mon YYYY (19 Dec 2026)'),
+    ]
+    TIME_FORMAT_CHOICES = [
+        ('12h', '12-Hour (09:00 AM)'),
+        ('24h', '24-Hour (14:30)'),
+    ]
+
+    preference_id = models.AutoField(primary_key=True)
+    admin_user = models.OneToOneField(
+        'accounts.AppUser',
+        on_delete=models.CASCADE,
+        db_column='admin_user_id',
+        related_name='admin_preference',
+    )
+    full_name = models.CharField(max_length=120, default='Jayy parmar')
+    phone = models.CharField(max_length=40, blank=True, default='')
+    designation = models.CharField(max_length=100, default='Portal Administrator')
+    date_format = models.CharField(max_length=20, choices=DATE_FORMAT_CHOICES, default='%d %b %Y')
+    time_format = models.CharField(max_length=10, choices=TIME_FORMAT_CHOICES, default='12h')
+    default_reminder_minutes = models.IntegerField(default=30)
+    enable_schedule_reminders = models.BooleanField(default=True)
+    enable_appointment_reminders = models.BooleanField(default=True)
+    enable_missed_alerts = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'admin_preferences'
+
+    def __str__(self):
+        return f'Preferences ({self.admin_user.username})'

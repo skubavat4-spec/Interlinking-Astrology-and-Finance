@@ -16,7 +16,7 @@ COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 year
 
 def _authenticated_home_redirect(user):
     if user.role == 'admin' and not getattr(user, 'investor_id', None):
-        return redirect('research_overview')
+        return redirect('admin_home')
     return redirect('investor_home')
 
 

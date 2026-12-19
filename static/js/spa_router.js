@@ -2,7 +2,7 @@
     if (window.__astroSpaInitialized) return;
     window.__astroSpaInitialized = true;
 
-    const NO_SPA_PATTERN = /(\/reports\/.*-(pdf|csv)\/|\/admin\/)/i;
+    const NO_SPA_PATTERN = /(\/reports\/.*-(pdf|csv|excel)\/|\/admin\/)/i;
 
     function getProgressBar() {
         let bar = document.getElementById('spaProgressBar');

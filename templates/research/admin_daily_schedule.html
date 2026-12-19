@@ -1,0 +1,174 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}02. Daily Schedule Management | AstroFinance{% endblock %}
+{% block page_title %}02. Daily Schedule Management{% endblock %}
+
+{% block content %}
+<!-- Date Switcher Bar -->
+<div class="pro-card mb-4">
+    <div class="pro-card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'admin_daily_schedule' %}?date={{ prev_date }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-chevron-left"></i> Prev Day
+            </a>
+            <h5 class="fw-bold mb-0 px-2">{{ selected_date|date:"l, d M Y" }}</h5>
+            <a href="{% url 'admin_daily_schedule' %}?date={{ next_date }}" class="btn btn-sm btn-outline-secondary">
+                Next Day <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+        <form method="get" action="{% url 'admin_daily_schedule' %}" class="d-flex align-items-center gap-2">
+            <input type="date" name="date" class="form-control form-control-sm" value="{{ selected_date|date:'Y-m-d' }}">
+            <button type="submit" class="btn btn-sm btn-primary fw-semibold">Go</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Add / Edit Daily Schedule Form -->
+    <div class="col-lg-5">
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-calendar-plus me-1 text-primary"></i>
+                    {% if edit_instance %}Edit Schedule Item{% else %}Add Daily Activity{% endif %}
+                </h6>
+                {% if edit_instance %}
+                    <a href="{% url 'admin_daily_schedule' %}?date={{ selected_date|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary">Cancel Edit</a>
+                {% endif %}
+            </div>
+            <div class="pro-card-body">
+                <form method="post" action="{% url 'admin_daily_schedule' %}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save">
+                    <input type="hidden" name="filter_date" value="{{ selected_date|date:'Y-m-d' }}">
+                    {% if edit_instance %}
+                        <input type="hidden" name="schedule_id" value="{{ edit_instance.schedule_id }}">
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Task / Activity Name</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Date</label>
+                            {{ form.schedule_date }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Start Time</label>
+                            {{ form.start_time }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">End Time</label>
+                            {{ form.end_time }}
+                            {% if form.end_time.errors %}<div class="text-danger small">{{ form.end_time.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Category</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Location</label>
+                            {{ form.location }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Priority</label>
+                            {{ form.priority }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Status</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Repeat</label>
+                            {{ form.repeat_option }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Reminder</label>
+                            {{ form.reminder_option }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Description</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold mt-3" style="background:#4f46e5;border-color:#4f46e5;">
+                        <i class="bi bi-check2-circle me-1"></i> {% if edit_instance %}Update Schedule{% else %}Save Daily Activity{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Time-Activity Table -->
+    <div class="col-lg-7">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-1 text-success"></i> Time &amp; Activity Schedule</h6>
+                    <small class="text-muted">{{ daily_items|length }} activity item(s) for {{ selected_date|date:"d M Y" }}</small>
+                </div>
+            </div>
+            <div class="pro-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-modern mb-0">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Activity</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in daily_items %}
+                            <tr>
+                                <td class="text-nowrap fw-semibold small">
+                                    {{ s.start_time|time:"h:i A" }} &ndash; {{ s.end_time|time:"h:i A" }}
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ s.title }}</div>
+                                    <small class="text-muted">{{ s.category }}{% if s.location %} · {{ s.location }}{% endif %}</small>
+                                    {% if s.description %}<div class="small text-muted">{{ s.description }}</div>{% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {% if s.priority == 'Urgent' or s.priority == 'High' %}badge-soft-rose{% else %}badge-soft-indigo{% endif %}">
+                                        {{ s.priority }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="post" action="{% url 'admin_daily_schedule' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="toggle_status">
+                                        <input type="hidden" name="schedule_id" value="{{ s.schedule_id }}">
+                                        <input type="hidden" name="new_status" value="{% if s.status == 'Completed' %}Pending{% else %}Completed{% endif %}">
+                                        <button type="submit" class="btn btn-sm {% if s.status == 'Completed' %}btn-success{% else %}btn-outline-secondary{% endif %} py-0 px-2">
+                                            {{ s.status }}
+                                        </button>
+                                    </form>
+                                </td>
+                                <td class="text-nowrap">
+                                    <a href="{% url 'admin_daily_schedule' %}?date={{ selected_date|date:'Y-m-d' }}&edit={{ s.schedule_id }}" class="btn btn-sm btn-outline-primary py-0 px-2" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" action="{% url 'admin_daily_schedule' %}" class="d-inline" data-confirm="Delete this schedule item?">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="schedule_id" value="{{ s.schedule_id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">No schedule activities for this date yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}06. Add New Schedule | AstroFinance{% endblock %}
+{% block page_title %}06. Add New Schedule{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="pro-card">
+            <div class="pro-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-calendar-plus me-1 text-primary"></i> Common Schedule Creation Form</h6>
+                    <small class="text-muted">Supports repeat recurrence (Daily / Weekly / Monthly / Yearly) &amp; automatic reminders</small>
+                </div>
+            </div>
+            <div class="pro-card-body">
+                <form method="post" action="{% url 'admin_add_schedule' %}" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Schedule Title</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Category</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Schedule Date</label>
+                            {{ form.schedule_date }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Start Time</label>
+                            {{ form.start_time }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">End Time</label>
+                            {{ form.end_time }}
+                            {% if form.end_time.errors %}<div class="text-danger small">{{ form.end_time.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Priority</label>
+                            {{ form.priority }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Repeat Option</label>
+                            {{ form.repeat_option }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Reminder</label>
+                            {{ form.reminder_option }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Custom Reminder Time (Optional)</label>
+                            {{ form.custom_reminder_time }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Location</label>
+                            {{ form.location }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Initial Status</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="col-md-8 d-flex align-items-end pb-1">
+                            <div class="form-check">
+                                {{ form.is_yearly_milestone }}
+                                <label class="form-check-label small fw-semibold" for="{{ form.is_yearly_milestone.id_for_label }}">
+                                    Highlight in Yearly Schedule Overview
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Description</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                            <i class="bi bi-check2-circle me-1"></i> Save Schedule
+                        </button>
+                        <a href="{% url 'admin_daily_schedule' %}" class="btn btn-outline-secondary">View Daily Schedule</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
