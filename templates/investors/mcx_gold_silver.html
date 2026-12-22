@@ -1,0 +1,400 @@
+{% extends 'base_dashboard.html' %}
+{% load tz %}
+{% block title %}MCX Gold &amp; Silver Astro Price Forecast | AstroFinance{% endblock %}
+{% block page_title %}MCX Gold &amp; Silver &mdash; Current &amp; Future Price Forecast{% endblock %}
+
+{% block content %}
+<!-- Hero Astro Summary Banner -->
+<div class="hero-banner mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge bg-warning text-dark fw-semibold px-3 py-1 rounded-pill">
+                    <i class="bi bi-gem me-1"></i> MCX Commodity Exchange (Bullion)
+                </span>
+                {% if gold_fc %}
+                <span class="badge bg-light text-dark rounded-pill px-3 py-1">
+                    <i class="bi bi-moon-stars me-1 text-primary"></i> Rashi: {{ gold_fc.rashi_name }}
+                </span>
+                <span class="badge bg-success bg-opacity-75 rounded-pill px-3 py-1">
+                    <i class="bi bi-compass me-1"></i> Lagna: {{ gold_fc.lagna_sign }}
+                </span>
+                {% endif %}
+            </div>
+            <h3 class="fw-bold mb-1">MCX Gold &amp; Silver &mdash; Kundali &amp; Rashi Price Forecast</h3>
+            <p class="text-white-50 mb-0 small">
+                Current MCX spot/futures reference prices and 7-day to 1-year future price projections personalized from your Birth Date, Janam Kundali, Rashi Name, Nakshatra &amp; Dasha.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end small">
+            {% if gold_fc %}
+            <div class="d-inline-block text-start p-3 rounded-3" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);">
+                <div class="text-white-50">Birth Date Used: <strong class="text-white">{{ gold_fc.birth_date_used|date:"d M Y" }}</strong></div>
+                <div class="text-white-50">Nakshatra: <strong class="text-warning">{{ gold_fc.nakshatra_name }}</strong></div>
+                <div class="text-white-50">Dasha Cycle: <strong class="text-white">{{ gold_fc.dasha_summary }}</strong></div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Birth Date & Rashi Input Form -->
+<div class="pro-card mb-4">
+    <div class="pro-card-header">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-sliders me-1 text-primary"></i> Calculate &amp; Save Gold / Silver Forecast by Birth Date, Kundali &amp; Rashi</h6>
+            <small class="text-muted">Auto-filled from your saved Birth Details &amp; Kundali — or enter any Birth Date / Rashi to calculate</small>
+        </div>
+    </div>
+    <div class="pro-card-body">
+        <form method="post" action="{% url 'mcx_gold_silver' %}" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="forecast">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold" for="fcBirthDate">Birth Date</label>
+                <input type="date" id="fcBirthDate" name="birth_date" class="form-control"
+                       value="{% if gold_fc %}{{ gold_fc.birth_date_used|date:'Y-m-d' }}{% else %}{{ default_bdate|date:'Y-m-d' }}{% endif %}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold" for="fcBirthTime">Birth Time</label>
+                <input type="time" id="fcBirthTime" name="birth_time" class="form-control"
+                       value="{% if default_btime %}{{ default_btime|time:'H:i' }}{% else %}09:30{% endif %}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold" for="fcRashi">Rashi Name (Auto from Kundali or Select)</label>
+                <select id="fcRashi" name="rashi_name" class="form-select">
+                    <option value="">Auto-detect from Birth Date &amp; Kundali</option>
+                    {% for r_val, r_label in rashi_choices %}
+                        <option value="{{ r_val }}" {% if default_rashi == r_val %}selected{% endif %}>{{ r_label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="refreshLiveCheck" name="refresh_live" value="1" checked>
+                    <label class="form-check-label small fw-semibold" for="refreshLiveCheck">
+                        Fetch Latest Live Bullion Price
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
+                    <i class="bi bi-stars me-1"></i> Predict &amp; Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Side-by-Side Current Price & Astro Timing Cards -->
+<div class="row g-4 mb-4">
+    <!-- MCX GOLD CARD -->
+    {% if gold_fc %}
+    <div class="col-lg-6">
+        <div class="pro-card h-100 border-warning border-opacity-50">
+            <div class="pro-card-header" style="background: linear-gradient(90deg, #fffbeb 0%, #ffffff 100%);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="kpi-icon badge-soft-amber"><i class="bi bi-coin"></i></span>
+                    <div>
+                        <h5 class="fw-bold mb-0">MCX Gold (10 Grams)</h5>
+                        <small class="text-muted">{{ gold_fc.price_source }}</small>
+                    </div>
+                </div>
+                <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">
+                    Astro Fit: {{ gold_fc.astro_suitability_score }}%
+                </span>
+            </div>
+            <div class="pro-card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 pb-3 border-bottom">
+                    <div>
+                        <div class="small text-muted fw-semibold">Current MCX Gold Price</div>
+                        <div class="display-6 fw-bold text-dark">&#8377;{{ gold_fc.current_price|floatformat:2 }}</div>
+                        <small class="text-muted">{{ gold_fc.price_unit }} · Trend: <strong class="text-success">{{ gold_fc.trend_signal }}</strong></small>
+                    </div>
+                    <div class="text-end">
+                        <div class="small text-muted">1-Year Expected Return</div>
+                        <div class="fs-4 fw-bold text-success">+{{ gold_fc.expected_1y_return_pct }}%</div>
+                        <small class="text-muted">1Y Est: <strong>&#8377;{{ gold_fc.forecast_365d_price|floatformat:2 }}</strong></small>
+                    </div>
+                </div>
+
+                <!-- Future Price Projections Table -->
+                <h6 class="fw-bold small text-uppercase text-muted mb-2">Future Gold Price Projections</h6>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-bordered table-modern mb-0 text-center">
+                        <thead>
+                            <tr>
+                                <th>+7 Days<br><small class="fw-normal">{{ future_dates.0 }}</small></th>
+                                <th>+1 Month<br><small class="fw-normal">{{ future_dates.1 }}</small></th>
+                                <th>+3 Months<br><small class="fw-normal">{{ future_dates.2 }}</small></th>
+                                <th>+6 Months<br><small class="fw-normal">{{ future_dates.3 }}</small></th>
+                                <th>+1 Year<br><small class="fw-normal">{{ future_dates.4 }}</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="fw-bold text-primary">
+                                <td>&#8377;{{ gold_fc.forecast_7d_price|floatformat:0 }}</td>
+                                <td>&#8377;{{ gold_fc.forecast_30d_price|floatformat:0 }}</td>
+                                <td>&#8377;{{ gold_fc.forecast_90d_price|floatformat:0 }}</td>
+                                <td>&#8377;{{ gold_fc.forecast_180d_price|floatformat:0 }}</td>
+                                <td class="text-success">&#8377;{{ gold_fc.forecast_365d_price|floatformat:0 }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Exact Buy & Sell Timing -->
+                <div class="row g-2 mb-3 small">
+                    <div class="col-sm-6">
+                        <div class="p-2 px-3 rounded-3 border" style="background: #ecfdf5; border-color: #a7f3d0 !important;">
+                            <div class="fw-bold text-success"><i class="bi bi-calendar-check me-1"></i>Auspicious Buy Time</div>
+                            <div class="fw-semibold text-dark">{% timezone "Asia/Kolkata" %}{{ gold_fc.auspicious_buy_datetime|date:"d M Y, h:i A" }} IST{% endtimezone %}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-2 px-3 rounded-3 border" style="background: #fffbeb; border-color: #fde68a !important;">
+                            <div class="fw-bold text-warning-emphasis"><i class="bi bi-calendar-event me-1"></i>Target Sell Time</div>
+                            <div class="fw-semibold text-dark">{% timezone "Asia/Kolkata" %}{{ gold_fc.target_sell_datetime|date:"d M Y, h:i A" }} IST{% endtimezone %}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between small p-2 px-3 rounded-3 bg-light border mb-2">
+                    <span>3M Target: <strong class="text-success">&#8377;{{ gold_fc.target_price|floatformat:2 }}</strong></span>
+                    <span>Stop-Loss: <strong class="text-danger">&#8377;{{ gold_fc.stop_loss_price|floatformat:2 }}</strong></span>
+                </div>
+                <div class="small text-muted">{{ gold_fc.astro_rationale }}</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- MCX SILVER CARD -->
+    {% if silver_fc %}
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header" style="background: linear-gradient(90deg, #f8fafc 0%, #ffffff 100%);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="kpi-icon badge-soft-indigo"><i class="bi bi-gem"></i></span>
+                    <div>
+                        <h5 class="fw-bold mb-0">MCX Silver (1 Kilogram)</h5>
+                        <small class="text-muted">{{ silver_fc.price_source }}</small>
+                    </div>
+                </div>
+                <span class="badge badge-soft-indigo fw-bold px-3 py-2 rounded-pill">
+                    Astro Fit: {{ silver_fc.astro_suitability_score }}%
+                </span>
+            </div>
+            <div class="pro-card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 pb-3 border-bottom">
+                    <div>
+                        <div class="small text-muted fw-semibold">Current MCX Silver Price</div>
+                        <div class="display-6 fw-bold text-dark">&#8377;{{ silver_fc.current_price|floatformat:2 }}</div>
+                        <small class="text-muted">{{ silver_fc.price_unit }} · Trend: <strong class="text-success">{{ silver_fc.trend_signal }}</strong></small>
+                    </div>
+                    <div class="text-end">
+                        <div class="small text-muted">1-Year Expected Return</div>
+                        <div class="fs-4 fw-bold text-success">+{{ silver_fc.expected_1y_return_pct }}%</div>
+                        <small class="text-muted">1Y Est: <strong>&#8377;{{ silver_fc.forecast_365d_price|floatformat:2 }}</strong></small>
+                    </div>
+                </div>
+
+                <!-- Future Price Projections Table -->
+                <h6 class="fw-bold small text-uppercase text-muted mb-2">Future Silver Price Projections</h6>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-bordered table-modern mb-0 text-center">
+                        <thead>
+                            <tr>
+                                <th>+7 Days<br><small class="fw-normal">{{ future_dates.0 }}</small></th>
+                                <th>+1 Month<br><small class="fw-normal">{{ future_dates.1 }}</small></th>
+                                <th>+3 Months<br><small class="fw-normal">{{ future_dates.2 }}</small></th>
+                                <th>+6 Months<br><small class="fw-normal">{{ future_dates.3 }}</small></th>
+                                <th>+1 Year<br><small class="fw-normal">{{ future_dates.4 }}</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="fw-bold text-primary">
+                                <td>&#8377;{{ silver_fc.forecast_7d_price|floatformat:0 }}</td>
+                                <td>&#8377;{{ silver_fc.forecast_30d_price|floatformat:0 }}</td>
+                                <td>&#8377;{{ silver_fc.forecast_90d_price|floatformat:0 }}</td>
+                                <td>&#8377;{{ silver_fc.forecast_180d_price|floatformat:0 }}</td>
+                                <td class="text-success">&#8377;{{ silver_fc.forecast_365d_price|floatformat:0 }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Exact Buy & Sell Timing -->
+                <div class="row g-2 mb-3 small">
+                    <div class="col-sm-6">
+                        <div class="p-2 px-3 rounded-3 border" style="background: #ecfdf5; border-color: #a7f3d0 !important;">
+                            <div class="fw-bold text-success"><i class="bi bi-calendar-check me-1"></i>Auspicious Buy Time</div>
+                            <div class="fw-semibold text-dark">{% timezone "Asia/Kolkata" %}{{ silver_fc.auspicious_buy_datetime|date:"d M Y, h:i A" }} IST{% endtimezone %}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-2 px-3 rounded-3 border" style="background: #fffbeb; border-color: #fde68a !important;">
+                            <div class="fw-bold text-warning-emphasis"><i class="bi bi-calendar-event me-1"></i>Target Sell Time</div>
+                            <div class="fw-semibold text-dark">{% timezone "Asia/Kolkata" %}{{ silver_fc.target_sell_datetime|date:"d M Y, h:i A" }} IST{% endtimezone %}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between small p-2 px-3 rounded-3 bg-light border mb-2">
+                    <span>3M Target: <strong class="text-success">&#8377;{{ silver_fc.target_price|floatformat:2 }}</strong></span>
+                    <span>Stop-Loss: <strong class="text-danger">&#8377;{{ silver_fc.stop_loss_price|floatformat:2 }}</strong></span>
+                </div>
+                <div class="small text-muted">{{ silver_fc.astro_rationale }}</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Historical + Future Price Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow me-1 text-warning"></i> MCX Gold: 30-Day History &amp; Future Trajectory</h6>
+            </div>
+            <div class="pro-card-body">
+                <canvas id="mcxGoldChart" height="185"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="pro-card h-100">
+            <div class="pro-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow me-1 text-primary"></i> MCX Silver: 30-Day History &amp; Future Trajectory</h6>
+            </div>
+            <div class="pro-card-body">
+                <canvas id="mcxSilverChart" height="185"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Saved Forecasts Ledger (MySQL Persisted) -->
+<div class="pro-card">
+    <div class="pro-card-header">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-database-check me-1 text-success"></i> Saved MCX Gold &amp; Silver Forecast History</h6>
+            <small class="text-muted">Permanently stored in your MySQL account &mdash; visible whenever you log back in</small>
+        </div>
+    </div>
+    <div class="pro-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>Metal</th>
+                        <th>Birth Date &amp; Rashi</th>
+                        <th>Current Price</th>
+                        <th>+30D / +90D / +1Y Future</th>
+                        <th>Astro Fit</th>
+                        <th>Buy / Sell Window</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in history_records %}
+                    <tr>
+                        <td><span class="badge {% if h.commodity == 'GOLD' %}badge-soft-amber{% else %}badge-soft-indigo{% endif %}">{{ h.get_commodity_display }}</span></td>
+                        <td class="small">
+                            <div class="fw-semibold">{{ h.birth_date_used|date:"d M Y" }}</div>
+                            <small class="text-muted">{{ h.rashi_name }}</small>
+                        </td>
+                        <td class="fw-bold">&#8377;{{ h.current_price|floatformat:2 }}</td>
+                        <td class="small text-nowrap">
+                            &#8377;{{ h.forecast_30d_price|floatformat:0 }} &rarr;
+                            &#8377;{{ h.forecast_90d_price|floatformat:0 }} &rarr;
+                            <strong class="text-success">&#8377;{{ h.forecast_365d_price|floatformat:0 }}</strong>
+                        </td>
+                        <td><span class="badge badge-soft-emerald">{{ h.astro_suitability_score }}%</span></td>
+                        <td class="small text-nowrap">
+                            <div>Buy: {% timezone "Asia/Kolkata" %}{{ h.auspicious_buy_datetime|date:"d M, h:i A" }}{% endtimezone %}</div>
+                            <div>Sell: {% timezone "Asia/Kolkata" %}{{ h.target_sell_datetime|date:"d M Y" }}{% endtimezone %}</div>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'mcx_gold_silver' %}" data-confirm="Remove this forecast entry?">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_forecast">
+                                <input type="hidden" name="forecast_id" value="{{ h.forecast_id }}">
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No saved forecasts yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script data-spa-exec="true">
+const gData = {{ gold_chart_json|safe }};
+const gCtx = document.getElementById('mcxGoldChart');
+if (gCtx) {
+    new Chart(gCtx, {
+        type: 'line',
+        data: {
+            labels: gData.labels,
+            datasets: [
+                {
+                    label: 'MCX Gold History (₹/10g)',
+                    data: gData.history,
+                    borderColor: '#d97706',
+                    backgroundColor: 'rgba(217, 119, 6, 0.12)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 2
+                },
+                {
+                    label: 'Astro Future Projection',
+                    data: gData.forecast,
+                    borderColor: '#16a34a',
+                    borderDash: [5, 5],
+                    tension: 0.3,
+                    pointRadius: 4
+                }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'top' } } }
+    });
+}
+
+const sData = {{ silver_chart_json|safe }};
+const sCtx = document.getElementById('mcxSilverChart');
+if (sCtx) {
+    new Chart(sCtx, {
+        type: 'line',
+        data: {
+            labels: sData.labels,
+            datasets: [
+                {
+                    label: 'MCX Silver History (₹/1kg)',
+                    data: sData.history,
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.12)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 2
+                },
+                {
+                    label: 'Astro Future Projection',
+                    data: sData.forecast,
+                    borderColor: '#16a34a',
+                    borderDash: [5, 5],
+                    tension: 0.3,
+                    pointRadius: 4
+                }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'top' } } }
+    });
+}
+</script>
+{% endblock %}

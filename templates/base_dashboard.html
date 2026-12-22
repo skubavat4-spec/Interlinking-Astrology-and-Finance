@@ -102,6 +102,12 @@
                     <span>Stock &amp; Buy/Sell Timing</span>
                 </a>
 
+                <a href="{% url 'mcx_gold_silver' %}"
+                    class="sidebar-link {% if active_section == 'mcx_gold_silver' %}active{% endif %}">
+                    <span class="nav-num">MCX</span>
+                    <span>MCX Gold &amp; Silver</span>
+                </a>
+
                 <a href="{% url 'reports_center' %}"
                     class="sidebar-link {% if active_section == 'reports' %}active{% endif %}">
                     <span class="nav-num">09</span>

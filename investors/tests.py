@@ -8,6 +8,7 @@ from django.utils.html import escape
 from accounts.models import AppUser
 from investors.models import BirthDetail, Investor, InvestorPerformance, SurveyResponse
 from research.models import (
+    CommodityAstroForecast,
     DataSource,
     Instrument,
     InvestmentRecommendation,
@@ -210,6 +211,26 @@ class EndToEndInvestorPersistenceTests(TestCase):
         pdf_resp = self.client.get(reverse('download_full_pdf'))
         self.assertEqual(pdf_resp.status_code, 200)
         self.assertEqual(pdf_resp['Content-Type'], 'application/pdf')
+
+        # MCX Gold & Silver Forecast based on Birth Date, Kundali & Rashi
+        mcx_get = self.client.get(reverse('mcx_gold_silver'))
+        self.assertEqual(mcx_get.status_code, 200)
+        self.assertContains(mcx_get, 'MCX Gold (10 Grams)')
+        self.assertContains(mcx_get, 'MCX Silver (1 Kilogram)')
+
+        mcx_post = self.client.post(
+            reverse('mcx_gold_silver'),
+            {
+                'action': 'forecast',
+                'birth_date': '1995-08-15',
+                'birth_time': '09:30',
+                'rashi_name': 'Leo',
+                'refresh_live': '0',
+            },
+        )
+        self.assertRedirects(mcx_post, reverse('mcx_gold_silver'))
+        self.assertTrue(CommodityAstroForecast.objects.filter(investor=investor, commodity='GOLD').exists())
+        self.assertTrue(CommodityAstroForecast.objects.filter(investor=investor, commodity='SILVER').exists())
 
         # Logout via root '/' keeps URL at '/' and renders Login directly
         self.client.get(reverse('logout'))

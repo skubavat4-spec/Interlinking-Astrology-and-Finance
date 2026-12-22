@@ -5,6 +5,7 @@ from .models import (
     AdminReminder,
     AdminSchedule,
     AstroEvent,
+    CommodityAstroForecast,
     DashaPeriod,
     DataSource,
     Instrument,
@@ -39,5 +40,6 @@ for model in (
     AdminAppointment,
     AdminReminder,
     AdminPreference,
+    CommodityAstroForecast,
 ):
     admin.site.register(model)

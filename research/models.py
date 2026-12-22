@@ -640,3 +640,56 @@ class AdminPreference(models.Model):
 
     def __str__(self):
         return f'Preferences ({self.admin_user.username})'
+
+
+class CommodityAstroForecast(models.Model):
+    """Saved MCX Gold & Silver current + future price forecasts based on Birth Date, Kundali & Rashi."""
+
+    COMMODITY_CHOICES = [
+        ('GOLD', 'MCX Gold (10g)'),
+        ('SILVER', 'MCX Silver (1 kg)'),
+    ]
+
+    forecast_id = models.AutoField(primary_key=True)
+    investor = models.ForeignKey(
+        'investors.Investor',
+        on_delete=models.CASCADE,
+        db_column='investor_id',
+        related_name='commodity_forecasts',
+    )
+    instrument = models.ForeignKey(
+        Instrument,
+        on_delete=models.CASCADE,
+        db_column='instrument_id',
+        related_name='commodity_forecasts',
+    )
+    commodity = models.CharField(max_length=10, choices=COMMODITY_CHOICES)
+    birth_date_used = models.DateField()
+    rashi_name = models.CharField(max_length=50)
+    nakshatra_name = models.CharField(max_length=50, blank=True, default='')
+    lagna_sign = models.CharField(max_length=40, blank=True, default='')
+    dasha_summary = models.CharField(max_length=100, blank=True, default='')
+    current_price = models.DecimalField(max_digits=14, decimal_places=2)
+    price_unit = models.CharField(max_length=30, default='INR / 10g')
+    forecast_7d_price = models.DecimalField(max_digits=14, decimal_places=2)
+    forecast_30d_price = models.DecimalField(max_digits=14, decimal_places=2)
+    forecast_90d_price = models.DecimalField(max_digits=14, decimal_places=2)
+    forecast_180d_price = models.DecimalField(max_digits=14, decimal_places=2)
+    forecast_365d_price = models.DecimalField(max_digits=14, decimal_places=2)
+    expected_1y_return_pct = models.DecimalField(max_digits=7, decimal_places=2)
+    astro_suitability_score = models.DecimalField(max_digits=5, decimal_places=2)
+    trend_signal = models.CharField(max_length=40, default='Bullish')
+    auspicious_buy_datetime = models.DateTimeField()
+    target_sell_datetime = models.DateTimeField()
+    target_price = models.DecimalField(max_digits=14, decimal_places=2)
+    stop_loss_price = models.DecimalField(max_digits=14, decimal_places=2)
+    astro_rationale = models.TextField(blank=True, default='')
+    price_source = models.CharField(max_length=80, default='MCX Historical & Live Reference')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'commodity_astro_forecasts'
+        ordering = ['-created_at', '-forecast_id']
+
+    def __str__(self):
+        return f'{self.investor.participant_code} {self.commodity} ({self.rashi_name}) -> ₹{self.current_price}'

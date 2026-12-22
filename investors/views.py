@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from functools import wraps
 
@@ -25,6 +25,7 @@ from investors.forms import (
 from investors.models import BirthDetail, Consent, InvestorPerformance, SurveyResponse
 from research.models import (
     AstroEvent,
+    CommodityAstroForecast,
     DashaPeriod,
     Instrument,
     InvestmentRecommendation,
@@ -65,6 +66,7 @@ SPA_TRACKED_VIEWS = {
     'investment_performance',
     'my_research_results',
     'stock_recommendations',
+    'mcx_gold_silver',
     'reports_center',
     'settings_consent',
 }
@@ -764,6 +766,149 @@ def stock_recommendations(request):
         'chart': chart,
         'survey': survey,
         'current_dasha': current_dasha,
+    })
+
+
+# ==============================================================================
+# 08C. MCX Gold & Silver Current + Future Price (Birth Date, Kundali & Rashi)
+# ==============================================================================
+
+@investor_required
+def mcx_gold_silver(request):
+    from research.services.commodity_astro import (
+        RASHI_CHOICES,
+        ensure_mcx_commodities_seeded,
+        generate_and_save_commodity_forecasts,
+    )
+
+    investor = request.user.investor
+    birth_detail = BirthDetail.objects.filter(investor=investor).first()
+    chart = NatalChart.objects.filter(investor=investor).first()
+    positions = {p.planet_name: p for p in PlanetaryPosition.objects.filter(chart=chart)} if chart else {}
+    moon_pos = positions.get('Moon')
+    default_rashi = moon_pos.zodiac_sign if moon_pos else ''
+    default_bdate = birth_detail.birth_date if birth_detail else date(1995, 1, 15)
+    default_btime = birth_detail.birth_time if birth_detail else None
+
+    if request.method == 'POST':
+        action = request.POST.get('action', 'forecast')
+        if action == 'delete_forecast':
+            fc_id = request.POST.get('forecast_id')
+            fc = get_object_or_404(CommodityAstroForecast, forecast_id=fc_id, investor=investor)
+            fc.delete()
+            messages.info(request, 'Forecast record removed.')
+            return redirect('mcx_gold_silver')
+
+        bdate_str = (request.POST.get('birth_date') or '').strip()
+        btime_str = (request.POST.get('birth_time') or '').strip()
+        rashi_val = (request.POST.get('rashi_name') or '').strip() or None
+        refresh_live = request.POST.get('refresh_live') == '1'
+
+        bdate_override = None
+        if bdate_str:
+            try:
+                bdate_override = date.fromisoformat(bdate_str)
+            except ValueError:
+                bdate_override = None
+
+        btime_override = None
+        if btime_str:
+            try:
+                parts = [int(x) for x in btime_str.split(':')]
+                from datetime import time as dt_time
+                btime_override = dt_time(parts[0], parts[1])
+            except Exception:
+                btime_override = None
+
+        generate_and_save_commodity_forecasts(
+            investor,
+            birth_date_override=bdate_override,
+            birth_time_override=btime_override,
+            rashi_override=rashi_val,
+            refresh_live=refresh_live,
+        )
+        messages.success(
+            request,
+            'MCX Gold & Silver current & future price forecast calculated from your Birth Date, Kundali & Rashi and saved!',
+        )
+        return redirect('mcx_gold_silver')
+
+    inst_map, _ = ensure_mcx_commodities_seeded(refresh_live=False)
+    existing_gold = CommodityAstroForecast.objects.filter(investor=investor, commodity='GOLD').first()
+    existing_silver = CommodityAstroForecast.objects.filter(investor=investor, commodity='SILVER').first()
+    if not (existing_gold and existing_silver):
+        generate_and_save_commodity_forecasts(investor, refresh_live=False)
+        existing_gold = CommodityAstroForecast.objects.filter(investor=investor, commodity='GOLD').first()
+        existing_silver = CommodityAstroForecast.objects.filter(investor=investor, commodity='SILVER').first()
+
+    gold_inst = inst_map['MCX-GOLD']
+    silver_inst = inst_map['MCX-SILVER']
+    gold_hist = list(MarketPrice.objects.filter(instrument=gold_inst).order_by('-trade_date')[:30])[::-1]
+    silver_hist = list(MarketPrice.objects.filter(instrument=silver_inst).order_by('-trade_date')[:30])[::-1]
+    gold_ind = TechnicalIndicator.objects.filter(instrument=gold_inst).order_by('-trade_date').first()
+    silver_ind = TechnicalIndicator.objects.filter(instrument=silver_inst).order_by('-trade_date').first()
+
+    today = date.today()
+    future_dates = [
+        (today + timedelta(days=7)).strftime('%d %b %Y'),
+        (today + timedelta(days=30)).strftime('%d %b %Y'),
+        (today + timedelta(days=90)).strftime('%d %b %Y'),
+        (today + timedelta(days=180)).strftime('%d %b %Y'),
+        (today + timedelta(days=365)).strftime('%d %b %Y'),
+    ]
+
+    gold_chart_json = json.dumps({
+        'labels': [p.trade_date.strftime('%d %b') for p in gold_hist] + ['+7D', '+1M', '+3M', '+6M', '+1Y'],
+        'history': [float(p.close_price) for p in gold_hist] + [None] * 5,
+        'forecast': [None] * (len(gold_hist) - 1)
+        + ([float(gold_hist[-1].close_price)] if gold_hist else [])
+        + (
+            [
+                float(existing_gold.forecast_7d_price),
+                float(existing_gold.forecast_30d_price),
+                float(existing_gold.forecast_90d_price),
+                float(existing_gold.forecast_180d_price),
+                float(existing_gold.forecast_365d_price),
+            ]
+            if existing_gold else []
+        ),
+    })
+
+    silver_chart_json = json.dumps({
+        'labels': [p.trade_date.strftime('%d %b') for p in silver_hist] + ['+7D', '+1M', '+3M', '+6M', '+1Y'],
+        'history': [float(p.close_price) for p in silver_hist] + [None] * 5,
+        'forecast': [None] * (len(silver_hist) - 1)
+        + ([float(silver_hist[-1].close_price)] if silver_hist else [])
+        + (
+            [
+                float(existing_silver.forecast_7d_price),
+                float(existing_silver.forecast_30d_price),
+                float(existing_silver.forecast_90d_price),
+                float(existing_silver.forecast_180d_price),
+                float(existing_silver.forecast_365d_price),
+            ]
+            if existing_silver else []
+        ),
+    })
+
+    history_records = list(CommodityAstroForecast.objects.filter(investor=investor)[:12])
+
+    return render(request, 'investors/mcx_gold_silver.html', {
+        'active_section': 'mcx_gold_silver',
+        'gold_fc': existing_gold,
+        'silver_fc': existing_silver,
+        'gold_ind': gold_ind,
+        'silver_ind': silver_ind,
+        'future_dates': future_dates,
+        'rashi_choices': RASHI_CHOICES,
+        'default_rashi': default_rashi,
+        'default_bdate': default_bdate,
+        'default_btime': default_btime,
+        'birth_detail': birth_detail,
+        'chart': chart,
+        'gold_chart_json': gold_chart_json,
+        'silver_chart_json': silver_chart_json,
+        'history_records': history_records,
     })
 
 

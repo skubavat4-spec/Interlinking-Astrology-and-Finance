@@ -13,6 +13,7 @@ urlpatterns = [
     path('performance/delete/<int:performance_id>/', views.delete_performance, name='delete_performance'),
     path('research-results/', views.my_research_results, name='my_research_results'),
     path('stock-timing/', views.stock_recommendations, name='stock_recommendations'),
+    path('mcx-gold-silver/', views.mcx_gold_silver, name='mcx_gold_silver'),
     path('reports/', views.reports_center, name='reports_center'),
     path('reports/full-pdf/', views.download_full_pdf, name='download_full_pdf'),
     path('reports/chart-pdf/', views.download_chart_pdf, name='download_chart_pdf'),
