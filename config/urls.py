@@ -17,6 +17,7 @@ SPA_DASHBOARD_VIEWS = {
     'my_research_results': investor_views.my_research_results,
     'stock_recommendations': investor_views.stock_recommendations,
     'mcx_gold_silver': investor_views.mcx_gold_silver,
+    'crypto_forecast': investor_views.crypto_forecast,
     'reports_center': investor_views.reports_center,
     'settings_consent': investor_views.settings_consent,
 }

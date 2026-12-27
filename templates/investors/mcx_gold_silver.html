@@ -273,6 +273,47 @@
     </div>
 </div>
 
+<!-- Buy Today vs Sell Later Profit Comparison Chart -->
+{% if gold_fc and silver_fc %}
+<div class="pro-card mb-4">
+    <div class="pro-card-header flex-wrap">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-line me-1 text-success"></i> Profit Comparison Chart: Sell Today vs Hold &amp; Sell Later</h6>
+            <small class="text-muted">Compare exact profit (&#8377;) if you sell today vs holding until future astro-projected dates</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <label class="small fw-semibold text-muted mb-0 text-nowrap" for="mcxCompareBudget">Invest Amount (&#8377;):</label>
+            <input type="number" id="mcxCompareBudget" class="form-control form-control-sm" value="100000" min="1000" step="5000" style="width: 135px;">
+        </div>
+    </div>
+    <div class="pro-card-body">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <canvas id="mcxProfitCompareChart" height="190"></canvas>
+            </div>
+            <div class="col-lg-5">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered table-modern mb-0 text-center" id="mcxCompareTable">
+                        <thead>
+                            <tr>
+                                <th>Sell Horizon</th>
+                                <th>Gold Profit (&#8377;)</th>
+                                <th>Silver Profit (&#8377;)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="small text-muted mt-2">
+                    <i class="bi bi-info-circle me-1 text-primary"></i>
+                    Change the investment amount above to see live &#8377; profit &amp; ROI% for every exit date.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 <!-- Saved Forecasts Ledger (MySQL Persisted) -->
 <div class="pro-card">
     <div class="pro-card-header">
@@ -396,5 +437,88 @@ if (sCtx) {
         options: { responsive: true, plugins: { legend: { position: 'top' } } }
     });
 }
+
+{% if gold_fc and silver_fc %}
+const cmpCtx = document.getElementById('mcxProfitCompareChart');
+const budgetInput = document.getElementById('mcxCompareBudget');
+const cmpTbody = document.querySelector('#mcxCompareTable tbody');
+const goldPrices = [
+    {{ gold_fc.current_price }},
+    {{ gold_fc.forecast_7d_price }},
+    {{ gold_fc.forecast_30d_price }},
+    {{ gold_fc.forecast_90d_price }},
+    {{ gold_fc.forecast_180d_price }},
+    {{ gold_fc.forecast_365d_price }}
+];
+const silverPrices = [
+    {{ silver_fc.current_price }},
+    {{ silver_fc.forecast_7d_price }},
+    {{ silver_fc.forecast_30d_price }},
+    {{ silver_fc.forecast_90d_price }},
+    {{ silver_fc.forecast_180d_price }},
+    {{ silver_fc.forecast_365d_price }}
+];
+const cmpLabels = [
+    'Sell Today',
+    '+7D ({{ future_dates.0 }})',
+    '+1M ({{ future_dates.1 }})',
+    '+3M ({{ future_dates.2 }})',
+    '+6M ({{ future_dates.3 }})',
+    '+1Y ({{ future_dates.4 }})'
+];
+let cmpChart = null;
+
+function renderProfitCompare() {
+    const cap = Math.max(1000, parseFloat(budgetInput.value) || 100000);
+    const gProfits = goldPrices.map(p => Math.round(((p - goldPrices[0]) / goldPrices[0]) * cap));
+    const sProfits = silverPrices.map(p => Math.round(((p - silverPrices[0]) / silverPrices[0]) * cap));
+
+    if (cmpTbody) {
+        cmpTbody.innerHTML = cmpLabels.map((lbl, idx) => {
+            const gRoi = (((goldPrices[idx] - goldPrices[0]) / goldPrices[0]) * 100).toFixed(1);
+            const sRoi = (((silverPrices[idx] - silverPrices[0]) / silverPrices[0]) * 100).toFixed(1);
+            return `<tr>
+                <td class="text-start fw-semibold small">${lbl}</td>
+                <td class="fw-bold ${gProfits[idx] >= 0 ? 'text-success' : 'text-danger'}">&#8377;${gProfits[idx].toLocaleString('en-IN')} <small class="text-muted">(${gRoi}%)</small></td>
+                <td class="fw-bold ${sProfits[idx] >= 0 ? 'text-primary' : 'text-danger'}">&#8377;${sProfits[idx].toLocaleString('en-IN')} <small class="text-muted">(${sRoi}%)</small></td>
+            </tr>`;
+        }).join('');
+    }
+
+    if (cmpCtx) {
+        if (cmpChart) cmpChart.destroy();
+        cmpChart = new Chart(cmpCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Today', '+7 Days', '+1 Month', '+3 Months', '+6 Months', '+1 Year'],
+                datasets: [
+                    {
+                        label: 'MCX Gold Net Profit (₹)',
+                        data: gProfits,
+                        backgroundColor: 'rgba(217, 119, 6, 0.82)',
+                        borderRadius: 8
+                    },
+                    {
+                        label: 'MCX Silver Net Profit (₹)',
+                        data: sProfits,
+                        backgroundColor: 'rgba(79, 70, 229, 0.82)',
+                        borderRadius: 8
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'top' } },
+                scales: { y: { beginAtZero: true, title: { display: true, text: 'Profit (INR ₹)' } } }
+            }
+        });
+    }
+}
+
+if (cmpCtx) {
+    renderProfitCompare();
+    if (budgetInput) budgetInput.addEventListener('input', renderProfitCompare);
+}
+{% endif %}
 </script>
 {% endblock %}

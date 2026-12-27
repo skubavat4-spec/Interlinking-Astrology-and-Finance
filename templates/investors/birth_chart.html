@@ -44,7 +44,7 @@
     </div>
 </div>
 
-<!-- 2. North Indian D1 Janam Kundali Chart + Sidereal Wheel -->
+<!-- 2. North Indian D1 Janam Kundali Chart + Live Animated Sidereal Wheel -->
 <div class="row g-4 mb-4">
     <div class="col-lg-6">
         <div class="pro-card h-100">
@@ -56,7 +56,9 @@
                 <span class="badge badge-soft-amber">Lagna: {{ asc.zodiac_sign }}</span>
             </div>
             <div class="pro-card-body">
-                {% include 'investors/_kundali_svg.html' with h=houses %}
+                <div class="kundali-stage">
+                    {% include 'investors/_kundali_svg.html' with h=houses %}
+                </div>
                 <div class="text-center mt-2 text-muted" style="font-size: 0.76rem;">
                     <strong>Legend:</strong> As = Ascendant (Lagna) · Su = Sun · Mo = Moon · Ma = Mars · Me = Mercury · Ju = Jupiter · Ve = Venus · Sa = Saturn · Ra = Rahu · Ke = Ketu · (R) = Retrograde
                 </div>
@@ -68,13 +70,15 @@
         <div class="pro-card h-100">
             <div class="pro-card-header">
                 <div>
-                    <h6 class="fw-bold mb-0"><i class="bi bi-compass me-1 text-primary"></i> 360° Sidereal Zodiac Wheel</h6>
-                    <small class="text-muted">Exact Birth-Time Planetary Longitudes</small>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-compass me-1 text-primary"></i> 360° Live Cosmic Sidereal Wheel</h6>
+                    <small class="text-muted">Animated Birth-Time Planetary Longitudes &amp; Nakshatra Ring</small>
                 </div>
                 <span class="badge badge-soft-indigo">{{ chart.ephemeris_version }}</span>
             </div>
             <div class="pro-card-body d-flex flex-column align-items-center justify-content-center">
-                <svg id="zodiacWheelSvg" viewBox="0 0 400 400" class="kundali-svg"></svg>
+                <div class="wheel-stage w-100 d-flex justify-content-center">
+                    <svg id="zodiacWheelSvg" viewBox="0 0 400 400" class="kundali-svg"></svg>
+                </div>
             </div>
         </div>
     </div>
@@ -110,42 +114,42 @@
             <div class="pro-card-body">
                 <div class="row g-3">
                     <div class="col-sm-6 col-md-4">
-                        <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="astro-stat-tile tone-indigo">
                             <div class="small text-muted fw-semibold">Janma Nakshatra</div>
                             <div class="fs-5 fw-bold text-primary mt-1">{{ moon_nak.nakshatra }}</div>
                             <small class="text-muted">Lord: {{ moon_nak.lord }}</small>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-4">
-                        <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="astro-stat-tile tone-amber">
                             <div class="small text-muted fw-semibold">Nakshatra Pada</div>
-                            <div class="fs-5 fw-bold text-warning mt-1">Pada {{ moon_nak.pada }}</div>
+                            <div class="fs-5 fw-bold text-warning-emphasis mt-1">Pada {{ moon_nak.pada }}</div>
                             <small class="text-muted">Quarter {{ moon_nak.pada }} of 4</small>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-4">
-                        <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="astro-stat-tile tone-emerald">
                             <div class="small text-muted fw-semibold">Lagna (Ascendant)</div>
-                            <div class="fs-5 fw-bold text-dark mt-1">{{ asc.zodiac_sign }}</div>
+                            <div class="fs-5 fw-bold text-success mt-1">{{ asc.zodiac_sign }}</div>
                             <small class="text-muted">{{ asc_nak.nakshatra }} (P{{ asc_nak.pada }})</small>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-4">
-                        <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="astro-stat-tile tone-cyan">
                             <div class="small text-muted fw-semibold">Janma Rashi (Moon Sign)</div>
                             <div class="fs-5 fw-bold text-dark mt-1">{{ moon.zodiac_sign }}</div>
                             <small class="text-muted">House {{ moon.house_number }}</small>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-4">
-                        <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="astro-stat-tile tone-amber">
                             <div class="small text-muted fw-semibold">Surya Rashi (Sun Sign)</div>
                             <div class="fs-5 fw-bold text-dark mt-1">{{ sun.zodiac_sign }}</div>
                             <small class="text-muted">{{ sun_nak.nakshatra }} (P{{ sun_nak.pada }})</small>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-4">
-                        <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="astro-stat-tile tone-indigo">
                             <div class="small text-muted fw-semibold">Ayanamsha</div>
                             <div class="fs-5 fw-bold text-dark mt-1">{{ chart.ayanamsa }}</div>
                             <small class="text-muted">{{ retro_count }} Retrograde Grahas</small>
@@ -458,29 +462,37 @@ function el(tag, attrs, text) {
     return node;
 }
 
-svg.appendChild(el('circle', {cx, cy, r: rOuter, fill: '#fffdf7', stroke: '#9a3412', 'stroke-width': 2}));
-svg.appendChild(el('circle', {cx, cy, r: rMid, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5}));
-svg.appendChild(el('circle', {cx, cy, r: rInner, fill: '#eef2ff', stroke: '#6366f1', 'stroke-width': 1.5}));
-svg.appendChild(el('text', {x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#1e1b4b'}, 'Sidereal'));
+svg.appendChild(el('circle', {cx, cy, r: rOuter + 10, fill: 'none', stroke: 'rgba(251, 191, 36, 0.35)', 'stroke-width': 1.5, 'stroke-dasharray': '5 6', class: 'wheel-orbit-ring'}));
+svg.appendChild(el('circle', {cx, cy, r: rOuter, fill: 'rgba(255, 255, 255, 0.06)', stroke: '#f59e0b', 'stroke-width': 2}));
+svg.appendChild(el('circle', {cx, cy, r: rMid, fill: 'rgba(15, 23, 42, 0.65)', stroke: 'rgba(148, 163, 184, 0.45)', 'stroke-width': 1.5}));
+svg.appendChild(el('circle', {cx, cy, r: rInner, fill: 'rgba(79, 70, 229, 0.35)', stroke: '#818cf8', 'stroke-width': 1.5, 'stroke-dasharray': '4 3', class: 'wheel-inner-ring'}));
+svg.appendChild(el('text', {x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fde68a'}, 'Sidereal'));
 
 for (let i = 0; i < 12; i++) {
     const angle = (i * 30 - 90) * Math.PI / 180;
     const x1 = cx + rInner * Math.cos(angle), y1 = cy + rInner * Math.sin(angle);
     const x2 = cx + rOuter * Math.cos(angle), y2 = cy + rOuter * Math.sin(angle);
-    svg.appendChild(el('line', {x1, y1, x2, y2, stroke: '#cbd5e1', 'stroke-width': 1}));
+    svg.appendChild(el('line', {x1, y1, x2, y2, stroke: 'rgba(148, 163, 184, 0.3)', 'stroke-width': 1}));
 
     const midA = ((i * 30 + 15) - 90) * Math.PI / 180;
     const tx = cx + ((rOuter + rMid) / 2) * Math.cos(midA);
     const ty = cy + ((rOuter + rMid) / 2) * Math.sin(midA) + 4;
-    svg.appendChild(el('text', {x: tx, y: ty, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#475569'}, signs[i]));
+    svg.appendChild(el('text', {x: tx, y: ty, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#fde68a'}, signs[i]));
 }
+
+const planetColors = {
+    Sun: '#f59e0b', Moon: '#38bdf8', Mars: '#ef4444', Mercury: '#10b981',
+    Jupiter: '#eab308', Venus: '#ec4899', Saturn: '#6366f1', Rahu: '#8b5cf6', Ketu: '#14b8a6', Ascendant: '#f97316'
+};
 
 wheelPlanets.forEach((p, idx) => {
     const ang = (p.lon - 90) * Math.PI / 180;
     const rad = rMid - 18 - (idx % 3) * 14;
     const px = cx + rad * Math.cos(ang);
     const py = cy + rad * Math.sin(ang);
-    svg.appendChild(el('circle', {cx: px, cy: py, r: 9.5, fill: p.name === 'Ascendant' ? '#d97706' : (p.retrograde ? '#be123c' : '#4f46e5')}));
+    const col = planetColors[p.name] || (p.retrograde ? '#be123c' : '#4f46e5');
+    svg.appendChild(el('circle', {cx: px, cy: py, r: 12, fill: col, opacity: '0.25'}));
+    svg.appendChild(el('circle', {cx: px, cy: py, r: 9.5, fill: col, stroke: '#ffffff', 'stroke-width': 1.2}));
     svg.appendChild(el('text', {x: px, y: py + 3, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, fill: '#ffffff'}, p.short));
 });
 </script>

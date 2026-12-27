@@ -108,6 +108,12 @@
                     <span>MCX Gold &amp; Silver</span>
                 </a>
 
+                <a href="{% url 'crypto_forecast' %}"
+                    class="sidebar-link {% if active_section == 'crypto_forecast' %}active{% endif %}">
+                    <span class="nav-num">CRY</span>
+                    <span>Crypto Astro Forecast</span>
+                </a>
+
                 <a href="{% url 'reports_center' %}"
                     class="sidebar-link {% if active_section == 'reports' %}active{% endif %}">
                     <span class="nav-num">09</span>

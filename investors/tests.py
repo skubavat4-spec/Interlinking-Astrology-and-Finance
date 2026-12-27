@@ -9,6 +9,7 @@ from accounts.models import AppUser
 from investors.models import BirthDetail, Investor, InvestorPerformance, SurveyResponse
 from research.models import (
     CommodityAstroForecast,
+    CryptoAstroForecast,
     DataSource,
     Instrument,
     InvestmentRecommendation,
@@ -231,6 +232,13 @@ class EndToEndInvestorPersistenceTests(TestCase):
         self.assertRedirects(mcx_post, reverse('mcx_gold_silver'))
         self.assertTrue(CommodityAstroForecast.objects.filter(investor=investor, commodity='GOLD').exists())
         self.assertTrue(CommodityAstroForecast.objects.filter(investor=investor, commodity='SILVER').exists())
+
+        # Cryptocurrency Forecast & Profit Comparison
+        cry_get = self.client.get(reverse('crypto_forecast'))
+        self.assertEqual(cry_get.status_code, 200)
+        self.assertContains(cry_get, 'Bitcoin (BTC)')
+        self.assertContains(cry_get, 'cryptoProfitCompareChart')
+        self.assertTrue(CryptoAstroForecast.objects.filter(investor=investor, coin_symbol='BTC-INR').exists())
 
         # Logout via root '/' keeps URL at '/' and renders Login directly
         self.client.get(reverse('logout'))

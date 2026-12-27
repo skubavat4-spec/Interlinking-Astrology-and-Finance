@@ -6,6 +6,7 @@ from .models import (
     AdminSchedule,
     AstroEvent,
     CommodityAstroForecast,
+    CryptoAstroForecast,
     DashaPeriod,
     DataSource,
     Instrument,
@@ -41,5 +42,6 @@ for model in (
     AdminReminder,
     AdminPreference,
     CommodityAstroForecast,
+    CryptoAstroForecast,
 ):
     admin.site.register(model)

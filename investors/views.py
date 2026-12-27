@@ -26,6 +26,7 @@ from investors.models import BirthDetail, Consent, InvestorPerformance, SurveyRe
 from research.models import (
     AstroEvent,
     CommodityAstroForecast,
+    CryptoAstroForecast,
     DashaPeriod,
     Instrument,
     InvestmentRecommendation,
@@ -67,6 +68,7 @@ SPA_TRACKED_VIEWS = {
     'my_research_results',
     'stock_recommendations',
     'mcx_gold_silver',
+    'crypto_forecast',
     'reports_center',
     'settings_consent',
 }
@@ -908,6 +910,128 @@ def mcx_gold_silver(request):
         'chart': chart,
         'gold_chart_json': gold_chart_json,
         'silver_chart_json': silver_chart_json,
+        'history_records': history_records,
+    })
+
+
+# ==============================================================================
+# 08D. Cryptocurrency Astro Price Forecast (BTC, ETH, SOL, BNB, XRP)
+# ==============================================================================
+
+@investor_required
+def crypto_forecast(request):
+    from research.services.commodity_astro import RASHI_CHOICES
+    from research.services.crypto_astro import (
+        CRYPTO_COINS,
+        ensure_crypto_seeded,
+        generate_and_save_crypto_forecasts,
+    )
+
+    investor = request.user.investor
+    birth_detail = BirthDetail.objects.filter(investor=investor).first()
+    chart = NatalChart.objects.filter(investor=investor).order_by('-calculated_at').first()
+    positions = {p.planet_name: p for p in PlanetaryPosition.objects.filter(chart=chart)} if chart else {}
+    moon_pos = positions.get('Moon')
+    default_rashi = moon_pos.zodiac_sign if moon_pos else ''
+    default_bdate = birth_detail.birth_date if birth_detail else date(1995, 1, 15)
+    default_btime = birth_detail.birth_time if birth_detail else None
+
+    if request.method == 'POST':
+        action = request.POST.get('action', 'forecast')
+        if action == 'delete_forecast':
+            fc_id = request.POST.get('forecast_id')
+            fc = get_object_or_404(CryptoAstroForecast, forecast_id=fc_id, investor=investor)
+            fc.delete()
+            messages.info(request, 'Crypto forecast entry removed.')
+            return redirect('crypto_forecast')
+
+        bdate_str = (request.POST.get('birth_date') or '').strip()
+        btime_str = (request.POST.get('birth_time') or '').strip()
+        rashi_val = (request.POST.get('rashi_name') or '').strip() or None
+        refresh_live = request.POST.get('refresh_live') == '1'
+
+        bdate_override = None
+        if bdate_str:
+            try:
+                bdate_override = date.fromisoformat(bdate_str)
+            except ValueError:
+                bdate_override = None
+
+        btime_override = None
+        if btime_str:
+            try:
+                parts = [int(x) for x in btime_str.split(':')]
+                from datetime import time as dt_time
+                btime_override = dt_time(parts[0], parts[1])
+            except Exception:
+                btime_override = None
+
+        generate_and_save_crypto_forecasts(
+            investor,
+            birth_date_override=bdate_override,
+            birth_time_override=btime_override,
+            rashi_override=rashi_val,
+            refresh_live=refresh_live,
+        )
+        messages.success(
+            request,
+            'Cryptocurrency current & future prices calculated from your Birth Date, Kundali & Rashi and saved!',
+        )
+        return redirect('crypto_forecast')
+
+    ensure_crypto_seeded(refresh_live=False)
+    coin_symbols = [c['symbol'] for c in CRYPTO_COINS]
+    latest_by_coin = {}
+    for sym in coin_symbols:
+        rec = CryptoAstroForecast.objects.filter(investor=investor, coin_symbol=sym).first()
+        if rec:
+            latest_by_coin[sym] = rec
+
+    if len(latest_by_coin) < len(coin_symbols):
+        generate_and_save_crypto_forecasts(investor, refresh_live=False)
+        for sym in coin_symbols:
+            latest_by_coin[sym] = CryptoAstroForecast.objects.filter(investor=investor, coin_symbol=sym).first()
+
+    latest_coins = [latest_by_coin[s] for s in coin_symbols if latest_by_coin.get(s)]
+    top_coin = max(latest_coins, key=lambda c: float(c.astro_suitability_score)) if latest_coins else None
+
+    today = date.today()
+    future_dates = [
+        (today + timedelta(days=7)).strftime('%d %b %Y'),
+        (today + timedelta(days=30)).strftime('%d %b %Y'),
+        (today + timedelta(days=90)).strftime('%d %b %Y'),
+        (today + timedelta(days=180)).strftime('%d %b %Y'),
+        (today + timedelta(days=365)).strftime('%d %b %Y'),
+    ]
+
+    compare_payload = [
+        {
+            'symbol': c.coin_symbol.replace('-INR', ''),
+            'name': c.coin_name,
+            'prices': [
+                float(c.current_price_inr),
+                float(c.forecast_7d_inr),
+                float(c.forecast_30d_inr),
+                float(c.forecast_90d_inr),
+                float(c.forecast_180d_inr),
+                float(c.forecast_365d_inr),
+            ],
+        }
+        for c in latest_coins
+    ]
+
+    history_records = list(CryptoAstroForecast.objects.filter(investor=investor)[:15])
+
+    return render(request, 'investors/crypto_forecast.html', {
+        'active_section': 'crypto_forecast',
+        'latest_coins': latest_coins,
+        'top_coin': top_coin,
+        'future_dates': future_dates,
+        'rashi_choices': RASHI_CHOICES,
+        'default_rashi': default_rashi,
+        'default_bdate': default_bdate,
+        'default_btime': default_btime,
+        'compare_json': json.dumps(compare_payload),
         'history_records': history_records,
     })
 
