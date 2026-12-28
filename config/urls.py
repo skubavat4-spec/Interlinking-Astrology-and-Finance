@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.http import HttpResponse
 from django.urls import include, path
 
 from accounts.views import login_view, register_view
@@ -53,8 +54,20 @@ def root_spa_view(request):
     return register_view(request)
 
 
+_BLANK_PNG = (
+    b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+    b'\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\nIDATx\x9cc\x00\x01\x00'
+    b'\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82'
+)
+
+
+def blank_favicon(request):
+    return HttpResponse(_BLANK_PNG, content_type='image/png')
+
+
 urlpatterns = [
     path('', root_spa_view, name='root'),
+    path('favicon.ico', blank_favicon),
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('dashboard/', include('investors.urls')),
