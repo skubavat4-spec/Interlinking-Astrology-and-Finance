@@ -62,7 +62,9 @@ _BLANK_PNG = (
 
 
 def blank_favicon(request):
-    return HttpResponse(_BLANK_PNG, content_type='image/png')
+    resp = HttpResponse(_BLANK_PNG, content_type='image/png')
+    resp['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return resp
 
 
 urlpatterns = [
