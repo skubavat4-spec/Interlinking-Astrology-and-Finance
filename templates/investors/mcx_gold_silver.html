@@ -28,10 +28,15 @@
         </div>
         <div class="col-lg-4 text-lg-end small">
             {% if gold_fc %}
-            <div class="d-inline-block text-start p-3 rounded-3" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);">
+            <div class="d-inline-block text-start p-3 rounded-3 mb-2" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);">
                 <div class="text-white-50">Birth Date Used: <strong class="text-white">{{ gold_fc.birth_date_used|date:"d M Y" }}</strong></div>
                 <div class="text-white-50">Nakshatra: <strong class="text-warning">{{ gold_fc.nakshatra_name }}</strong></div>
                 <div class="text-white-50">Dasha Cycle: <strong class="text-white">{{ gold_fc.dasha_summary }}</strong></div>
+            </div>
+            <div>
+                <a href="{% url 'download_mcx_pdf' %}" data-no-spa="true" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 shadow-sm">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download MCX Forecast PDF
+                </a>
             </div>
             {% endif %}
         </div>
@@ -61,11 +66,11 @@
                        value="{% if default_btime %}{{ default_btime|time:'H:i' }}{% else %}09:30{% endif %}">
             </div>
             <div class="col-md-4">
-                <label class="form-label small fw-semibold" for="fcRashi">Rashi Name (Auto from Kundali or Select)</label>
+                <label class="form-label small fw-semibold" for="fcRashi">Rashi Name (Auto from Birth Date or Select)</label>
                 <select id="fcRashi" name="rashi_name" class="form-select">
-                    <option value="">Auto-detect from Birth Date &amp; Kundali</option>
+                    <option value="" selected>Auto-detect from Birth Date &amp; Kundali{% if gold_fc %} ({{ gold_fc.rashi_name }}){% endif %}</option>
                     {% for r_val, r_label in rashi_choices %}
-                        <option value="{{ r_val }}" {% if default_rashi == r_val %}selected{% endif %}>{{ r_label }}</option>
+                        <option value="{{ r_val }}">{{ r_label }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -313,65 +318,6 @@
     </div>
 </div>
 {% endif %}
-
-<!-- Saved Forecasts Ledger (MySQL Persisted) -->
-<div class="pro-card">
-    <div class="pro-card-header">
-        <div>
-            <h6 class="fw-bold mb-0"><i class="bi bi-database-check me-1 text-success"></i> Saved MCX Gold &amp; Silver Forecast History</h6>
-            <small class="text-muted">Permanently stored in your MySQL account &mdash; visible whenever you log back in</small>
-        </div>
-    </div>
-    <div class="pro-card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-modern mb-0">
-                <thead>
-                    <tr>
-                        <th>Metal</th>
-                        <th>Birth Date &amp; Rashi</th>
-                        <th>Current Price</th>
-                        <th>+30D / +90D / +1Y Future</th>
-                        <th>Astro Fit</th>
-                        <th>Buy / Sell Window</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for h in history_records %}
-                    <tr>
-                        <td><span class="badge {% if h.commodity == 'GOLD' %}badge-soft-amber{% else %}badge-soft-indigo{% endif %}">{{ h.get_commodity_display }}</span></td>
-                        <td class="small">
-                            <div class="fw-semibold">{{ h.birth_date_used|date:"d M Y" }}</div>
-                            <small class="text-muted">{{ h.rashi_name }}</small>
-                        </td>
-                        <td class="fw-bold">&#8377;{{ h.current_price|floatformat:2 }}</td>
-                        <td class="small text-nowrap">
-                            &#8377;{{ h.forecast_30d_price|floatformat:0 }} &rarr;
-                            &#8377;{{ h.forecast_90d_price|floatformat:0 }} &rarr;
-                            <strong class="text-success">&#8377;{{ h.forecast_365d_price|floatformat:0 }}</strong>
-                        </td>
-                        <td><span class="badge badge-soft-emerald">{{ h.astro_suitability_score }}%</span></td>
-                        <td class="small text-nowrap">
-                            <div>Buy: {% timezone "Asia/Kolkata" %}{{ h.auspicious_buy_datetime|date:"d M, h:i A" }}{% endtimezone %}</div>
-                            <div>Sell: {% timezone "Asia/Kolkata" %}{{ h.target_sell_datetime|date:"d M Y" }}{% endtimezone %}</div>
-                        </td>
-                        <td>
-                            <form method="post" action="{% url 'mcx_gold_silver' %}" data-confirm="Remove this forecast entry?">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="delete_forecast">
-                                <input type="hidden" name="forecast_id" value="{{ h.forecast_id }}">
-                                <button type="submit" class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="7" class="text-center text-muted py-4">No saved forecasts yet.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}

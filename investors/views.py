@@ -277,13 +277,13 @@ def birth_details(request):
         bd = form.save(commit=False)
         bd.investor = investor
         bd.save()
+        chart = generate_and_save_natal_chart(investor, bd)
+        _maybe_update_predictions(investor)
         action = request.POST.get('action', 'save')
         if action == 'generate':
-            chart = generate_and_save_natal_chart(investor, bd)
-            _maybe_update_predictions(investor)
             messages.success(request, f'Birth details saved and Sidereal Natal Chart #{chart.chart_id} generated!')
             return redirect('my_birth_chart')
-        messages.success(request, 'Birth details saved successfully.')
+        messages.success(request, 'Birth details and Janam Kundali synced across all dashboard modules.')
         return redirect('birth_details')
 
     city_presets_json = json.dumps([
@@ -775,6 +775,39 @@ def stock_recommendations(request):
 # 08C. MCX Gold & Silver Current + Future Price (Birth Date, Kundali & Rashi)
 # ==============================================================================
 
+def _sync_investor_birth_detail(investor, bdate_override, btime_override):
+    """Keeps BirthDetail & NatalChart synced when user updates Birth Date/Time in MCX or Crypto."""
+    if not bdate_override:
+        return BirthDetail.objects.filter(investor=investor).first()
+    from datetime import time as dt_time
+    bd = BirthDetail.objects.filter(investor=investor).first()
+    changed = False
+    if not bd:
+        bd = BirthDetail.objects.create(
+            investor=investor,
+            birth_date=bdate_override,
+            birth_time=btime_override or dt_time(9, 30),
+            birth_place='Mumbai, India',
+            latitude=Decimal('19.076000'),
+            longitude=Decimal('72.877700'),
+            timezone='Asia/Kolkata',
+        )
+        changed = True
+    else:
+        if bd.birth_date != bdate_override:
+            bd.birth_date = bdate_override
+            changed = True
+        if btime_override and bd.birth_time != btime_override:
+            bd.birth_time = btime_override
+            changed = True
+        if changed:
+            bd.save()
+    if changed or not NatalChart.objects.filter(investor=investor).exists():
+        generate_and_save_natal_chart(investor, bd)
+        _maybe_update_predictions(investor)
+    return bd
+
+
 @investor_required
 def mcx_gold_silver(request):
     from research.services.commodity_astro import (
@@ -822,6 +855,9 @@ def mcx_gold_silver(request):
             except Exception:
                 btime_override = None
 
+        if bdate_override:
+            _sync_investor_birth_detail(investor, bdate_override, btime_override)
+
         generate_and_save_commodity_forecasts(
             investor,
             birth_date_override=bdate_override,
@@ -831,14 +867,22 @@ def mcx_gold_silver(request):
         )
         messages.success(
             request,
-            'MCX Gold & Silver current & future price forecast calculated from your Birth Date, Kundali & Rashi and saved!',
+            'MCX Gold & Silver current & future price forecast calculated from your Birth Date, Kundali & Rashi!',
         )
         return redirect('mcx_gold_silver')
 
     inst_map, _ = ensure_mcx_commodities_seeded(refresh_live=False)
     existing_gold = CommodityAstroForecast.objects.filter(investor=investor, commodity='GOLD').first()
     existing_silver = CommodityAstroForecast.objects.filter(investor=investor, commodity='SILVER').first()
-    if not (existing_gold and existing_silver):
+    needs_sync = bool(
+        birth_detail
+        and (
+            not existing_gold
+            or not existing_silver
+            or existing_gold.birth_date_used != birth_detail.birth_date
+        )
+    )
+    if not (existing_gold and existing_silver) or needs_sync:
         generate_and_save_commodity_forecasts(investor, refresh_live=False)
         existing_gold = CommodityAstroForecast.objects.filter(investor=investor, commodity='GOLD').first()
         existing_silver = CommodityAstroForecast.objects.filter(investor=investor, commodity='SILVER').first()
@@ -966,6 +1010,9 @@ def crypto_forecast(request):
             except Exception:
                 btime_override = None
 
+        if bdate_override:
+            _sync_investor_birth_detail(investor, bdate_override, btime_override)
+
         generate_and_save_crypto_forecasts(
             investor,
             birth_date_override=bdate_override,
@@ -975,7 +1022,7 @@ def crypto_forecast(request):
         )
         messages.success(
             request,
-            'Cryptocurrency current & future prices calculated from your Birth Date, Kundali & Rashi and saved!',
+            'Cryptocurrency current & future prices calculated from your Birth Date, Kundali & Rashi!',
         )
         return redirect('crypto_forecast')
 
@@ -987,7 +1034,14 @@ def crypto_forecast(request):
         if rec:
             latest_by_coin[sym] = rec
 
-    if len(latest_by_coin) < len(coin_symbols):
+    needs_crypto_sync = bool(
+        birth_detail
+        and (
+            len(latest_by_coin) < len(coin_symbols)
+            or any(c.birth_date_used != birth_detail.birth_date for c in latest_by_coin.values())
+        )
+    )
+    if len(latest_by_coin) < len(coin_symbols) or needs_crypto_sync:
         generate_and_save_crypto_forecasts(investor, refresh_live=False)
         for sym in coin_symbols:
             latest_by_coin[sym] = CryptoAstroForecast.objects.filter(investor=investor, coin_symbol=sym).first()
@@ -1062,6 +1116,12 @@ def download_full_pdf(request):
 def download_chart_pdf(request):
     from investors.reports import build_birth_chart_pdf
     return build_birth_chart_pdf(request.user)
+
+
+@investor_required
+def download_mcx_pdf(request):
+    from investors.reports import build_mcx_forecast_pdf
+    return build_mcx_forecast_pdf(request.user)
 
 
 @investor_required

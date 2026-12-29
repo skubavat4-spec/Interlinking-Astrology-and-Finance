@@ -4,14 +4,14 @@
 
 {% block content %}
 <div class="row g-4">
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="pro-card h-100">
             <div class="pro-card-body d-flex flex-column justify-content-between">
                 <div>
                     <div class="kpi-icon badge-soft-rose mb-3"><i class="bi bi-file-earmark-pdf-fill"></i></div>
                     <h5 class="fw-bold">Complete Personal Research Report (PDF)</h5>
                     <p class="text-muted small">
-                        Includes Participant Profile, Consent Status, Sidereal Birth Chart table, Behavioral Finance Scores, Performance Ledger, and ML Research Observations.
+                        Includes Participant Profile, Consent Status, Sidereal Birth Chart table, Behavioral Finance Scores, Performance Ledger, and Stock Picks.
                     </p>
                 </div>
                 <a href="{% url 'download_full_pdf' %}" data-no-spa="true" class="btn btn-primary fw-semibold" style="background:#4f46e5;border-color:#4f46e5;">
@@ -21,18 +21,35 @@
         </div>
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="pro-card h-100">
             <div class="pro-card-body d-flex flex-column justify-content-between">
                 <div>
                     <div class="kpi-icon badge-soft-amber mb-3"><i class="bi bi-moon-stars-fill"></i></div>
                     <h5 class="fw-bold">Vedic Sidereal Birth Chart &amp; Dasha Report (PDF)</h5>
                     <p class="text-muted small">
-                        Exports your planetary longitudes, signs, house placements, planetary aspects, and Vimshottari Mahadasha/Antardasha timeline.
+                        Exports your planetary longitudes, signs, house placements, Navamsa D9, planetary aspects, and Vimshottari Dasha timeline.
                     </p>
                 </div>
                 <a href="{% url 'download_chart_pdf' %}" data-no-spa="true" class="btn btn-outline-primary fw-semibold {% if not has_chart %}disabled{% endif %}">
                     <i class="bi bi-download me-1"></i> Download Birth Chart PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="pro-card h-100">
+            <div class="pro-card-body d-flex flex-column justify-content-between">
+                <div>
+                    <div class="kpi-icon badge-soft-emerald mb-3"><i class="bi bi-gem"></i></div>
+                    <h5 class="fw-bold">MCX Gold &amp; Silver Astro Forecast (PDF)</h5>
+                    <p class="text-muted small">
+                        Current &amp; future (+7D to +1Y) MCX Gold/Silver price projections, profit comparison table, and auspicious Buy/Sell timings.
+                    </p>
+                </div>
+                <a href="{% url 'download_mcx_pdf' %}" data-no-spa="true" class="btn btn-warning fw-semibold text-dark">
+                    <i class="bi bi-download me-1"></i> Download MCX Forecast PDF
                 </a>
             </div>
         </div>

@@ -14,6 +14,7 @@ urlpatterns = [
     path('research-results/', views.my_research_results, name='my_research_results'),
     path('stock-timing/', views.stock_recommendations, name='stock_recommendations'),
     path('mcx-gold-silver/', views.mcx_gold_silver, name='mcx_gold_silver'),
+    path('mcx-gold-silver/pdf/', views.download_mcx_pdf, name='download_mcx_pdf'),
     path('crypto-forecast/', views.crypto_forecast, name='crypto_forecast'),
     path('reports/', views.reports_center, name='reports_center'),
     path('reports/full-pdf/', views.download_full_pdf, name='download_full_pdf'),

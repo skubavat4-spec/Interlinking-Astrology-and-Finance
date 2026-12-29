@@ -15,14 +15,17 @@ def investor_dashboard_context(request):
     has_birth = birth_detail is not None
     latest_chart = NatalChart.objects.filter(investor=investor).order_by('-calculated_at').first()
     has_chart = latest_chart is not None
-    latest_survey = SurveyResponse.objects.filter(investor=investor).order_by('-survey_date', '-survey_id').first()
-    has_investment_q = bool(latest_survey and latest_survey.risk_tolerance and latest_survey.trading_frequency)
-    has_behavioral_q = bool(
-        latest_survey
-        and latest_survey.overconfidence_score is not None
-        and latest_survey.loss_aversion_score is not None
-        and latest_survey.herd_behavior_score is not None
-    )
+    has_investment_q = SurveyResponse.objects.filter(
+        investor=investor,
+        risk_tolerance__isnull=False,
+        trading_frequency__isnull=False,
+    ).exclude(risk_tolerance='').exclude(trading_frequency='').exists()
+    has_behavioral_q = SurveyResponse.objects.filter(
+        investor=investor,
+        overconfidence_score__isnull=False,
+        loss_aversion_score__isnull=False,
+        herd_behavior_score__isnull=False,
+    ).exists()
     has_performance = InvestorPerformance.objects.filter(investor=investor).exists()
 
     steps = [has_consent, has_profile, has_birth, has_chart, has_investment_q, has_behavioral_q, has_performance]

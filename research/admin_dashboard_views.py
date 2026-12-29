@@ -826,23 +826,52 @@ def admin_reports_history(request):
 
 @admin_portal_required
 def admin_export_pdf(request):
+    from investors.reports import (
+        build_pdf_banner,
+        build_pdf_kpi_row,
+        build_pdf_section,
+        draw_pdf_chrome,
+        get_pdf_styles,
+        styled_pdf_table,
+    )
+
     data = _filtered_reports_data(request)
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, title='Admin Schedule & Appointment Report')
-    styles = getSampleStyleSheet()
+    doc = SimpleDocTemplate(
+        buf, pagesize=A4, title='Admin Schedule & Appointment Report',
+        leftMargin=36, rightMargin=36, topMargin=38, bottomMargin=42,
+    )
+    st = get_pdf_styles()
+    sched_list = list(data['schedules'][:80])
+    appt_list = list(data['appointments'][:80])
+    completed_sched = sum(1 for s in sched_list if s.status == 'Completed')
+    completed_appt = sum(1 for a in appt_list if a.status == 'Completed')
+
     story = [
-        Paragraph(f'Admin Schedule &amp; Appointment Report ({request.user.username})', styles['Title']),
-        Paragraph(f'Generated: {_now_ist().strftime("%d %b %Y, %I:%M %p")} IST | Scope: {data["scope"].title()}', styles['Normal']),
+        build_pdf_banner(
+            'Admin Schedule &amp; Appointment Report',
+            'Executive Activity, Daily/Monthly Planning &amp; Client Appointments Summary',
+            f'Admin: <b>{request.user.username}</b><br/>Scope: {data["scope"].title()}<br/>{_now_ist().strftime("%d %b %Y, %I:%M %p")} IST',
+            st,
+        ),
+        Spacer(1, 10),
+        build_pdf_kpi_row([
+            ('Total Schedules', str(len(sched_list)), '#eef2ff', '#4f46e5'),
+            ('Schedules Done', str(completed_sched), '#ecfdf5', '#059669'),
+            ('Total Appointments', str(len(appt_list)), '#fffbeb', '#d97706'),
+            ('Appointments Done', str(completed_appt), '#f0f9ff', '#0284c7'),
+        ], st),
         Spacer(1, 12),
-        Paragraph('1. Schedule History', styles['Heading2']),
+        build_pdf_section('1. Schedule History', st),
+        Spacer(1, 5),
     ]
 
     sched_rows = [['Date', 'Time', 'Title', 'Category', 'Priority', 'Status']]
-    for s in data['schedules'][:80]:
+    for s in sched_list:
         sched_rows.append([
             str(s.schedule_date),
             f'{s.start_time.strftime("%H:%M")}-{s.end_time.strftime("%H:%M")}',
-            s.title[:32],
+            s.title[:34],
             s.category,
             s.priority,
             s.status,
@@ -850,42 +879,27 @@ def admin_export_pdf(request):
     if len(sched_rows) == 1:
         sched_rows.append(['-', '-', 'No schedule records found', '-', '-', '-'])
 
-    t1 = Table(sched_rows, colWidths=[68, 72, 150, 82, 58, 70], repeatRows=1)
-    t1.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e1b4b')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#cbd5e1')),
-    ]))
-    story.append(t1)
+    story.append(styled_pdf_table(sched_rows, col_widths=[70, 74, 162, 84, 62, 71]))
     story.append(Spacer(1, 14))
-    story.append(Paragraph('2. Appointments History', styles['Heading2']))
+    story.append(build_pdf_section('2. Appointments History', st))
+    story.append(Spacer(1, 5))
 
     appt_rows = [['Date', 'Time', 'Title', 'Person / Client', 'Type', 'Status']]
-    for a in data['appointments'][:80]:
+    for a in appt_list:
         appt_rows.append([
             str(a.appointment_date),
             f'{a.start_time.strftime("%H:%M")}-{a.end_time.strftime("%H:%M")}',
-            a.title[:30],
-            a.person_name[:22],
+            a.title[:32],
+            a.person_name[:24],
             a.meeting_type,
             a.status,
         ])
     if len(appt_rows) == 1:
         appt_rows.append(['-', '-', 'No appointment records found', '-', '-', '-'])
 
-    t2 = Table(appt_rows, colWidths=[68, 72, 130, 100, 68, 62], repeatRows=1)
-    t2.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e1b4b')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#cbd5e1')),
-    ]))
-    story.append(t2)
+    story.append(styled_pdf_table(appt_rows, col_widths=[70, 74, 140, 105, 70, 64]))
 
-    doc.build(story)
+    doc.build(story, onFirstPage=draw_pdf_chrome, onLaterPages=draw_pdf_chrome)
     buf.seek(0)
     resp = HttpResponse(buf.getvalue(), content_type='application/pdf')
     resp['Content-Disposition'] = 'attachment; filename="Admin_Schedule_Appointments_Report.pdf"'

@@ -61,11 +61,11 @@
                        value="{% if default_btime %}{{ default_btime|time:'H:i' }}{% else %}09:30{% endif %}">
             </div>
             <div class="col-md-4">
-                <label class="form-label small fw-semibold" for="cryptoRashi">Rashi Name</label>
+                <label class="form-label small fw-semibold" for="cryptoRashi">Rashi Name (Auto from Birth Date or Select)</label>
                 <select id="cryptoRashi" name="rashi_name" class="form-select">
-                    <option value="">Auto-detect from Birth Date &amp; Kundali</option>
+                    <option value="" selected>Auto-detect from Birth Date &amp; Kundali{% if top_coin %} ({{ top_coin.rashi_name }}){% endif %}</option>
                     {% for r_val, r_label in rashi_choices %}
-                        <option value="{{ r_val }}" {% if default_rashi == r_val %}selected{% endif %}>{{ r_label }}</option>
+                        <option value="{{ r_val }}">{{ r_label }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -177,60 +177,6 @@
     </div>
     <div class="pro-card-body">
         <canvas id="cryptoProfitCompareChart" height="115"></canvas>
-    </div>
-</div>
-
-<!-- Saved Crypto History -->
-<div class="pro-card">
-    <div class="pro-card-header">
-        <div>
-            <h6 class="fw-bold mb-0"><i class="bi bi-database-check me-1 text-success"></i> Saved Crypto Forecast History (MySQL)</h6>
-            <small class="text-muted">Permanently stored in your account across sessions</small>
-        </div>
-    </div>
-    <div class="pro-card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-modern mb-0">
-                <thead>
-                    <tr>
-                        <th>Coin</th>
-                        <th>Birth Date &amp; Rashi</th>
-                        <th>Current (INR / USD)</th>
-                        <th>+30D &rarr; +90D &rarr; +1Y</th>
-                        <th>Astro Fit</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for h in history_records %}
-                    <tr>
-                        <td class="fw-bold">{{ h.coin_name }}</td>
-                        <td class="small">
-                            <div class="fw-semibold">{{ h.birth_date_used|date:"d M Y" }}</div>
-                            <small class="text-muted">{{ h.rashi_name }}</small>
-                        </td>
-                        <td class="small"><strong>&#8377;{{ h.current_price_inr|floatformat:2 }}</strong> <span class="text-muted">(&#36;{{ h.current_price_usd|floatformat:2 }})</span></td>
-                        <td class="small text-nowrap">
-                            &#8377;{{ h.forecast_30d_inr|floatformat:0 }} &rarr;
-                            &#8377;{{ h.forecast_90d_inr|floatformat:0 }} &rarr;
-                            <strong class="text-success">&#8377;{{ h.forecast_365d_inr|floatformat:0 }}</strong>
-                        </td>
-                        <td><span class="badge badge-soft-emerald">{{ h.astro_suitability_score }}%</span></td>
-                        <td>
-                            <form method="post" action="{% url 'crypto_forecast' %}" data-confirm="Remove this crypto forecast?">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="delete_forecast">
-                                <input type="hidden" name="forecast_id" value="{{ h.forecast_id }}">
-                                <button type="submit" class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="6" class="text-center text-muted py-4">No crypto forecasts saved yet.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
     </div>
 </div>
 {% endblock %}
